@@ -1,0 +1,327 @@
+.np-wrapper {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.np-trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--teams-text-secondary);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.np-trigger:hover {
+  color: var(--teams-text);
+}
+
+.np-bell-icon {
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.np-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--teams-danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border: 2px solid var(--teams-surface);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.np-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  max-height: 460px;
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border-strong);
+  border-radius: var(--teams-radius-lg);
+  box-shadow: var(--teams-shadow-lg), 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: npSlideIn 0.2s ease;
+}
+
+@keyframes npSlideIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+.np-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--teams-border);
+  background: linear-gradient(135deg, var(--teams-surface-hover), var(--teams-surface));
+}
+
+.np-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teams-text);
+  letter-spacing: -0.2px;
+}
+
+.np-mark-all {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--teams-primary);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--teams-radius);
+  transition: all 0.15s ease;
+}
+
+.np-mark-all:hover {
+  background: var(--teams-primary-bg);
+  transform: scale(1.05);
+}
+
+.np-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.np-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  color: var(--teams-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.np-empty-icon {
+  font-size: 32px;
+  color: var(--teams-text-disabled);
+  opacity: 0.5;
+}
+
+.np-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border-bottom: 1px solid var(--teams-border);
+  position: relative;
+}
+
+.np-item:last-child { border-bottom: none; }
+
+.np-item.unread {
+  background: var(--teams-primary-bg);
+  border-left: 3px solid var(--teams-primary);
+}
+
+.np-item:hover { 
+  background: var(--teams-surface-hover);
+  transform: translateX(2px);
+}
+
+.np-item.unread:hover { 
+  background: var(--teams-primary-bg-hover);
+}
+
+.np-type-icon {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.np-icon { 
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.np-item:hover .np-icon {
+  transform: scale(1.1);
+}
+
+.np-icon.success { color: var(--teams-success); }
+.np-icon.warning { color: #8A6D00; }
+.np-icon.info { color: var(--teams-info); }
+.np-icon.error { color: var(--teams-danger); }
+
+.np-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.np-item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.np-item-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teams-text);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-item.unread .np-item-title { color: var(--teams-primary); }
+
+.np-unread-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--teams-primary);
+  flex-shrink: 0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.np-item-msg {
+  font-size: 12px;
+  color: var(--teams-text-secondary);
+  margin-bottom: 3px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.np-item-time {
+  font-size: 10px;
+  color: var(--teams-text-muted);
+  font-weight: 500;
+}
+
+.np-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  border: none;
+  background: var(--teams-surface-hover);
+  color: var(--teams-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border-top: 1px solid var(--teams-border);
+}
+
+.np-view-all:hover { 
+  background: var(--teams-primary-bg);
+  color: var(--teams-primary-hover);
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .np-popover {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 70vh;
+    border-radius: var(--teams-radius-lg) var(--teams-radius-lg) 0 0;
+    transform: none;
+    animation: npSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes npSlideUp {
+    from { 
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .np-item {
+    padding: 14px 12px;
+  }
+
+  .np-view-all {
+    padding: 14px;
+    font-size: 14px;
+  }
+
+  .np-title {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .np-trigger {
+    width: 32px;
+    height: 32px;
+  }
+
+  .np-bell-icon {
+    font-size: 14px;
+  }
+
+  .np-badge {
+    font-size: 8px;
+    min-width: 14px;
+    height: 14px;
+    top: 0;
+    right: 0;
+  }
+
+  .np-popover {
+    max-height: 75vh;
+  }
+
+  .np-item {
+    padding: 12px 10px;
+  }
+
+  .np-item-title {
+    font-size: 12px;
+  }
+
+  .np-item-msg {
+    font-size: 11px;
+  }
+}

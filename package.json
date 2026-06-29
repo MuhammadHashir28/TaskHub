@@ -1,0 +1,15 @@
+{
+  "name": "taskhub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TaskHub - Modern Task Management Application (Client + Server)",
+  "scripts": {
+    "install:all": "cd client && npm install && cd ../server && npm install",
+    "client": "cd client && npm start",
+    "client:build": "cd client && npm run build",
+    "server": "cd server && npm start",
+    "server:dev": "cd server && npm run dev",
+    "server:seed": "cd server && npm run seed",
+    "dev": "echo \"Run 'npm run client' and 'npm run server:dev' in separate terminals\""
+  }
+}

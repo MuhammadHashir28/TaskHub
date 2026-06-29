@@ -1,0 +1,117 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Modern Professional Theme - Redesigned */
+  --teams-bg: #F8F9FA;
+  --teams-surface: #FFFFFF;
+  --teams-surface-alt: #F1F3F5;
+  --teams-surface-hover: #E9ECEF;
+  --teams-border: #DEE2E6;
+  --teams-border-strong: #ADB5BD;
+
+  --teams-primary: #6366F1;
+  --teams-primary-hover: #4F46E5;
+  --teams-primary-bg: #EEF2FF;
+  --teams-primary-bg-hover: #E0E7FF;
+
+  --teams-text: #212529;
+  --teams-text-secondary: #495057;
+  --teams-text-muted: #6C757D;
+  --teams-text-disabled: #ADB5BD;
+
+  --teams-success: #10B981;
+  --teams-success-bg: #D1FAE5;
+  --teams-info: #3B82F6;
+  --teams-info-bg: #DBEAFE;
+  --teams-warning: #F59E0B;
+  --teams-warning-bg: #FEF3C7;
+  --teams-danger: #EF4444;
+  --teams-danger-bg: #FEE2E2;
+  --teams-purple: #A855F7;
+
+  --teams-shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --teams-shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
+  --teams-shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --teams-shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+  --teams-shadow-xl: 0 12px 32px rgba(0,0,0,0.16);
+  --teams-radius: 8px;
+  --teams-radius-lg: 12px;
+  --teams-radius-xl: 20px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: var(--teams-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--teams-border-strong);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teams-text-muted);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Global smooth transitions */
+* {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Responsive container */
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 12px;
+  }
+}
+
+/* Better focus styles */
+:focus-visible {
+  outline: 2px solid var(--teams-primary);
+  outline-offset: 2px;
+}
+
+/* Selection styling */
+::selection {
+  background: var(--teams-primary-bg);
+  color: var(--teams-primary);
+}

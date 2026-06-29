@@ -1,0 +1,89 @@
+import React, { useState } from 'react';
+import { FaClipboardList, FaCalendarAlt, FaTasks, FaUsers, FaSignOutAlt, FaBars } from 'react-icons/fa';
+import { useAuth } from '../../context/AuthContext';
+import NotificationPopover from './NotificationPopover';
+import './Navbar.css';
+
+const getInitials = (name) => {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const Navbar = ({ activeTab, setActiveTab }) => {
+  const { currentUser, isAdmin, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  return (
+    <>
+      {/* Mobile hamburger menu */}
+      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
+        <FaBars size={20} />
+      </button>
+
+      {/* Mobile overlay */}
+      {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+
+      <div className={`teams-navbar ${sidebarOpen ? 'open' : ''} `}>
+        <div className="navbar-brand">
+          <div className="brand-logo"><FaTasks /></div>
+          <span className="brand-text">TaskHub</span>
+        </div>
+
+      <div className="navbar-tabs">
+        <div
+          className={`nav-tab ${activeTab === 'todo' ? 'active' : ''}`}
+          onClick={() => setActiveTab('todo')}
+        >
+          <FaClipboardList className="nav-icon" />
+          <span className="nav-label">Tasks</span>
+        </div>
+
+        <div
+          className={`nav-tab ${activeTab === 'planner' ? 'active' : ''}`}
+          onClick={() => setActiveTab('planner')}
+        >
+          <FaCalendarAlt className="nav-icon" />
+          <span className="nav-label">Planner</span>
+        </div>
+
+        <div
+          className={`nav-tab ${activeTab === 'notifications' ? 'active' : ''}`}
+          onClick={() => setActiveTab('notifications')}
+        >
+          <NotificationPopover onViewAll={() => setActiveTab('notifications')} />
+          <span className="nav-label">Notifications</span>
+        </div>
+
+        {isAdmin && (
+          <div
+            className={`nav-tab ${activeTab === 'users' ? 'active' : ''}`}
+            onClick={() => setActiveTab('users')}
+          >
+            <FaUsers className="nav-icon" />
+            <span className="nav-label">Users</span>
+          </div>
+        )}
+      </div>
+
+      <div className="navbar-footer">
+        <div className="navbar-user">
+          <div className="navbar-avatar">{getInitials(currentUser?.name)}</div>
+          <div className="navbar-user-info">
+            <span className="navbar-user-name">{currentUser?.name}</span>
+            <span className={`navbar-user-role ${isAdmin ? 'admin' : 'user'}`}>
+              {isAdmin ? 'Administrator' : 'Member'}
+            </span>
+          </div>
+        </div>
+        <button className="logout-btn" onClick={logout} title="Sign out">
+          <FaSignOutAlt />
+        </button>
+      </div>
+      </div>
+    </>
+  );
+};
+
+export default Navbar;

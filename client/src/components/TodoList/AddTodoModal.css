@@ -1,0 +1,34 @@
+.add-modal {
+  max-width: 520px;
+  width: 100%;
+  padding: 24px;
+}
+
+@media (max-width: 480px) {
+  .add-modal {
+    padding: 16px;
+    width: 95%;
+  }
+  
+  .modal-title {
+    font-size: 18px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .form-row .form-group {
+    width: 100%;
+  }
+  
+  .modal-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .modal-actions button {
+    width: 100%;
+  }
+}

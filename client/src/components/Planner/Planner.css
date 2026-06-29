@@ -1,0 +1,513 @@
+.planner-page {
+  padding: 24px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.planner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.planner-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planner-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--teams-text);
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+.planner-subtitle {
+  font-size: 13px;
+  color: var(--teams-text-secondary);
+}
+
+.planner-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-toggle {
+  display: flex;
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border-strong);
+  border-radius: var(--teams-radius);
+  padding: 2px;
+}
+
+.view-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--teams-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Segoe UI', sans-serif;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.view-btn:hover {
+  background: var(--teams-surface-hover);
+  color: var(--teams-text);
+}
+
+.view-btn.active {
+  background: var(--teams-primary-bg);
+  color: var(--teams-primary);
+}
+
+.planner-create-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  font-size: 14px;
+}
+
+.planner-main {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 20px;
+}
+
+.planner-calendar {
+  border-radius: var(--teams-radius-lg);
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border);
+  box-shadow: var(--teams-shadow-sm);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--teams-border);
+}
+
+.nav-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--teams-border-strong);
+  background: var(--teams-surface);
+  border-radius: var(--teams-radius);
+  cursor: pointer;
+  color: var(--teams-text-secondary);
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.nav-arrow:hover {
+  background: var(--teams-surface-hover);
+  color: var(--teams-text);
+}
+
+.calendar-month {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--teams-text);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 8px;
+  gap: 4px;
+}
+
+.calendar-day-header {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teams-text-secondary);
+  text-transform: uppercase;
+  padding: 8px 0;
+  letter-spacing: 0.5px;
+}
+
+.calendar-day {
+  min-height: 100px;
+  padding: 6px;
+  border-radius: var(--teams-radius);
+  background: var(--teams-surface-alt);
+  transition: background 0.15s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+
+.calendar-day:hover {
+  background: var(--teams-surface-hover);
+  border-color: var(--teams-border-strong);
+}
+
+.calendar-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.calendar-day.empty:hover {
+  background: transparent;
+  border-color: transparent;
+}
+
+.calendar-day.today {
+  background: var(--teams-primary-bg);
+  border: 1px solid var(--teams-primary);
+}
+
+.calendar-day.past {
+  opacity: 0.55;
+}
+
+.day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teams-text);
+  border-radius: 50%;
+  margin-bottom: 4px;
+}
+
+.today .day-number {
+  background: var(--teams-primary);
+  color: #fff;
+}
+
+.task-color-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin: 2px 0px;
+}
+
+.day-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.day-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--teams-text);
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border);
+  max-width: 100%;
+  flex-shrink: 1;
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.day-task span {
+  min-width: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.day-task.completed {
+  text-decoration: line-through;
+  color: var(--teams-text-muted);
+}
+
+.more-tasks {
+  font-size: 11px;
+  color: var(--teams-primary);
+  padding: 2px 6px;
+  font-weight: 600;
+}
+
+.week-view {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-day {
+  border-radius: var(--teams-radius-lg);
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border);
+}
+
+.week-day-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--teams-surface-alt);
+  border-bottom: 1px solid var(--teams-border);
+}
+
+.week-day-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teams-text);
+}
+
+.week-day-date {
+  font-size: 12px;
+  color: var(--teams-text-muted);
+}
+
+.week-day-tasks {
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.week-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--teams-radius);
+  background: var(--teams-surface-alt);
+  border: 1px solid var(--teams-border);
+}
+
+.week-task:hover {
+  background: var(--teams-surface-hover);
+}
+
+.week-task.completed .week-task-title span:last-child {
+  text-decoration: line-through;
+  color: var(--teams-text-muted);
+}
+
+.week-task-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--teams-text);
+}
+
+.priority-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  border-radius: var(--teams-radius);
+  letter-spacing: 0.4px;
+}
+
+.priority-tag.high { background: var(--teams-danger-bg); color: var(--teams-danger); }
+.priority-tag.medium { background: var(--teams-warning-bg); color: #835C00; }
+.priority-tag.low { background: var(--teams-success-bg); color: var(--teams-success); }
+
+.planner-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar-section {
+  border-radius: var(--teams-radius-lg);
+  padding: 18px;
+  background: var(--teams-surface);
+  border: 1px solid var(--teams-border);
+  box-shadow: var(--teams-shadow-sm);
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teams-text);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--teams-border);
+}
+
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.no-tasks {
+  font-size: 13px;
+  color: var(--teams-text-muted);
+  text-align: center;
+  padding: 16px 0;
+}
+
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--teams-radius);
+  background: var(--teams-surface-alt);
+  border: 1px solid var(--teams-border);
+}
+
+.upcoming-item:hover {
+  background: var(--teams-surface-hover);
+}
+
+.upcoming-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.upcoming-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teams-text);
+}
+
+.upcoming-date {
+  font-size: 11px;
+  color: var(--teams-text-muted);
+}
+
+.upcoming-priority {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  border-radius: var(--teams-radius);
+  letter-spacing: 0.4px;
+}
+
+.upcoming-priority.high { background: var(--teams-danger-bg); color: var(--teams-danger); }
+.upcoming-priority.medium { background: var(--teams-warning-bg); color: #835C00; }
+.upcoming-priority.low { background: var(--teams-success-bg); color: var(--teams-success); }
+
+.quick-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.quick-stat {
+  text-align: center;
+  padding: 12px;
+  border-radius: var(--teams-radius);
+  background: var(--teams-surface-alt);
+  border: 1px solid var(--teams-border);
+}
+
+.qs-value {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--teams-text);
+  margin-bottom: 2px;
+}
+
+.qs-value.danger { color: var(--teams-danger); }
+.qs-value.accent { color: var(--teams-primary); }
+.qs-value.success { color: var(--teams-success); }
+
+.qs-label {
+  font-size: 11px;
+  color: var(--teams-text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.week-empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--teams-text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 1024px) {
+  .planner-main {
+    grid-template-columns: 1fr;
+  }
+  .planner-controls {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .calendar-day {
+    min-height: 80px;
+    padding: 4px;
+  }
+
+  .day-task {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+
+  .day-number {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 768px) {
+  .planner-page {
+    padding: 16px;
+  }
+  
+  .calendar-day {
+    min-height: 70px;
+    padding: 3px;
+  }
+
+  .day-tasks {
+    gap: 2px;
+  }
+
+  .day-task {
+    font-size: 9px;
+    padding: 1px 3px;
+    gap: 2px;
+  }
+
+  .task-color-dot {
+    width: 5px;
+    height: 5px;
+  }
+  
+  .more-tasks {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+}

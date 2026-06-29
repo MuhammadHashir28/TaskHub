@@ -1,6 +1,6 @@
 // In development, point to the local server directly.
 // In production, leave empty so requests go to the same origin (proxy or same host).
-const API_BASE_URL = process.env.REACT_APP_API_URL || '/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL + '/api';
 
 // Helper to get auth headers
 const getAuthHeaders = () => {

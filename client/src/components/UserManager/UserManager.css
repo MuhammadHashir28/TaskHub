@@ -259,18 +259,94 @@
   opacity: 0.6;
 }
 
+.um-mobile-label {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .um-page {
-    padding: 16px;
+    padding: 12px 8px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .um-title {
+    font-size: 22px;
+  }
+  .um-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .um-stat {
+    padding: 10px 8px;
+  }
+  .um-stat-value {
+    font-size: 20px;
+  }
+  .um-stat-label {
+    font-size: 10px;
   }
   .um-table-header {
     display: none;
   }
-  .um-table-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
+  .um-table-card {
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
+  .um-table-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--teams-surface);
+    border: 1px solid var(--teams-border);
+    border-radius: var(--teams-radius-lg);
+    padding: 14px;
+    box-shadow: var(--teams-shadow-xs);
+  }
+  .um-mobile-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--teams-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .um-col-user {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--teams-border);
+  }
+  .um-col-email, .um-col-tasks, .um-col-role, .um-col-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .um-email-val {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--teams-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+  .um-role-select {
+    padding: 4px 24px 4px 8px;
+    font-size: 12px;
+  }
+  .um-delete-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
   .um-stats {
     grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

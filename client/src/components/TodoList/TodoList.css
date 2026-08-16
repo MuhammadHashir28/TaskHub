@@ -460,20 +460,34 @@
 
 @media (max-width: 768px) {
   .todo-page {
-    padding: 16px;
+    padding: 12px 8px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
   }
   .todo-header {
     flex-direction: column;
     align-items: stretch;
-    padding: 20px;
+    padding: 16px;
     gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
   }
   .todo-title {
-    font-size: 14px;
+    font-size: 16px;
   }
   .todo-header-actions {
     flex-wrap: wrap;
     gap: 8px;
+    width: 100%;
+  }
+  .todo-view-toggle {
+    flex: 1;
+  }
+  .todo-view-btn {
+    flex: 1;
+    justify-content: center;
   }
   .todo-board-1, .todo-board-2, .todo-board-3,
   .todo-board-4, .todo-board-5, .todo-board-6,
@@ -483,9 +497,12 @@
   .todo-stats-bar {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
   }
   .stat-item {
     padding: 12px 14px;
+    box-sizing: border-box;
   }
   .stat-number {
     font-size: 22px;
@@ -493,43 +510,58 @@
   .todo-toolbar {
     flex-direction: column;
     align-items: stretch;
-    padding: 12px 16px;
+    padding: 12px;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .todo-search {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .todo-toolbar-right {
-    flex-wrap: wrap;
-    gap: 6px;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    box-sizing: border-box;
   }
   .filter-chips {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
-    padding-bottom: 4px;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
   }
   .filter-chip {
     flex-shrink: 0;
   }
   .toolbar-select {
-    flex: 1;
-    min-width: 120px;
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    box-sizing: border-box;
   }
 }
 
 @media (max-width: 480px) {
   .todo-page {
-    padding: 12px;
+    padding: 8px 4px;
   }
   .todo-header {
-    padding: 16px;
+    padding: 12px;
     gap: 10px;
   }
   .todo-title {
-    font-size: 13px;
+    font-size: 15px;
   }
   .todo-subtitle {
     font-size: 12px;
   }
   .todo-stats-bar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
   .stat-item {
@@ -556,6 +588,6 @@
   }
   .toolbar-select {
     width: 100%;
-    min-width: 100%;
+    min-width: 0;
   }
 }

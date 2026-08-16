@@ -15,6 +15,16 @@ const Navbar = ({ activeTab, setActiveTab }) => {
   const { currentUser, isAdmin, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const handleTabClick = (tab) => {
+    setActiveTab(tab);
+    setSidebarOpen(false);
+  };
+
+  const handleLogout = () => {
+    setSidebarOpen(false);
+    logout();
+  };
+
   return (
     <>
       {/* Mobile hamburger menu */}
@@ -34,7 +44,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
       <div className="navbar-tabs">
         <div
           className={`nav-tab ${activeTab === 'todo' ? 'active' : ''}`}
-          onClick={() => setActiveTab('todo')}
+          onClick={() => handleTabClick('todo')}
         >
           <FaClipboardList className="nav-icon" />
           <span className="nav-label">Tasks</span>
@@ -42,7 +52,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
 
         <div
           className={`nav-tab ${activeTab === 'planner' ? 'active' : ''}`}
-          onClick={() => setActiveTab('planner')}
+          onClick={() => handleTabClick('planner')}
         >
           <FaCalendarAlt className="nav-icon" />
           <span className="nav-label">Planner</span>
@@ -50,16 +60,16 @@ const Navbar = ({ activeTab, setActiveTab }) => {
 
         <div
           className={`nav-tab ${activeTab === 'notifications' ? 'active' : ''}`}
-          onClick={() => setActiveTab('notifications')}
+          onClick={() => handleTabClick('notifications')}
         >
-          <NotificationPopover onViewAll={() => setActiveTab('notifications')} />
+          <NotificationPopover onViewAll={() => handleTabClick('notifications')} />
           <span className="nav-label">Notifications</span>
         </div>
 
         {isAdmin && (
           <div
             className={`nav-tab ${activeTab === 'users' ? 'active' : ''}`}
-            onClick={() => setActiveTab('users')}
+            onClick={() => handleTabClick('users')}
           >
             <FaUsers className="nav-icon" />
             <span className="nav-label">Users</span>
@@ -77,7 +87,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
             </span>
           </div>
         </div>
-        <button className="logout-btn" onClick={logout} title="Sign out">
+        <button className="logout-btn" onClick={handleLogout} title="Sign out">
           <FaSignOutAlt />
         </button>
       </div>

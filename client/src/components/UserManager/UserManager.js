@@ -109,11 +109,16 @@ const UserManager = () => {
                   {user.isSeed && <span className="um-seed-tag">Primary</span>}
                 </div>
               </div>
-              <div className="um-col um-col-email">{user.email}</div>
+              <div className="um-col um-col-email">
+                <span className="um-mobile-label">Email:</span>
+                <span className="um-email-val">{user.email}</span>
+              </div>
               <div className="um-col um-col-tasks">
+                <span className="um-mobile-label">Tasks:</span>
                 <span className="um-task-count">{assignedCount}</span>
               </div>
               <div className="um-col um-col-role">
+                <span className="um-mobile-label">Role:</span>
                 <select
                   className="um-role-select"
                   value={user.role}

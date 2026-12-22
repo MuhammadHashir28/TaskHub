@@ -59,41 +59,51 @@ const Navbar = ({ activeTab, setActiveTab }) => {
           <span className="brand-text">Task<b>Hub</b></span>
         </div>
 
-      <div className="navbar-tabs">
-        <div
+      <nav className="navbar-tabs" aria-label="Main navigation">
+        <button
+          type="button"
           className={`nav-tab ${activeTab === 'todo' ? 'active' : ''}`}
           onClick={() => handleTabClick('todo')}
+          aria-current={activeTab === 'todo' ? 'page' : undefined}
         >
           <FaClipboardList className="nav-icon" />
           <span className="nav-label">Tasks</span>
-        </div>
+        </button>
 
-        <div
+        <button
+          type="button"
           className={`nav-tab ${activeTab === 'planner' ? 'active' : ''}`}
           onClick={() => handleTabClick('planner')}
+          aria-current={activeTab === 'planner' ? 'page' : undefined}
         >
           <FaCalendarAlt className="nav-icon" />
           <span className="nav-label">Planner</span>
-        </div>
+        </button>
 
-        <div
-          className={`nav-tab ${activeTab === 'notifications' ? 'active' : ''}`}
-          onClick={() => handleTabClick('notifications')}
-        >
+        <div className={`nav-tab nav-tab-bell ${activeTab === 'notifications' ? 'active' : ''}`}>
           <NotificationPopover onViewAll={() => handleTabClick('notifications')} />
-          <span className="nav-label">Notifications</span>
+          <button
+            type="button"
+            className="nav-tab-label-btn"
+            onClick={() => handleTabClick('notifications')}
+            aria-current={activeTab === 'notifications' ? 'page' : undefined}
+          >
+            Notifications
+          </button>
         </div>
 
         {isAdmin && (
-          <div
+          <button
+            type="button"
             className={`nav-tab ${activeTab === 'users' ? 'active' : ''}`}
             onClick={() => handleTabClick('users')}
+            aria-current={activeTab === 'users' ? 'page' : undefined}
           >
             <FaUsers className="nav-icon" />
             <span className="nav-label">Users</span>
-          </div>
+          </button>
         )}
-      </div>
+      </nav>
 
       <div className="navbar-footer">
         <div className="navbar-user">
@@ -105,7 +115,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
             </span>
           </div>
         </div>
-        <button className="logout-btn" onClick={handleLogout} title="Sign out">
+        <button className="logout-btn" onClick={handleLogout} title="Sign out" aria-label="Sign out">
           <FaSignOutAlt />
         </button>
       </div>

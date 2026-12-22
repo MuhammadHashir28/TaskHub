@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FaTasks } from 'react-icons/fa';
+import React, { useState, useEffect, useRef } from 'react';
+import { FaTasks, FaCheckCircle, FaExclamationTriangle, FaInfoCircle, FaTimes } from 'react-icons/fa';
 import Navbar from './components/Navbar/Navbar';
 import TodoList from './components/TodoList/TodoList';
 import Planner from './components/Planner/Planner';
@@ -20,6 +20,71 @@ const LoadingScreen = () => (
     </div>
   </div>
 );
+
+const TOAST_ICONS = {
+  success: <FaCheckCircle />,
+  warning: <FaExclamationTriangle />,
+  error: <FaExclamationTriangle />,
+  info: <FaInfoCircle />,
+};
+
+// Small toast stack: shows new notifications as they happen (created, moved, deleted...)
+const ToastHost = () => {
+  const { notifications } = useAuth();
+  const [toasts, setToasts] = useState([]);
+  const knownIds = useRef(null);
+
+  useEffect(() => {
+    const ids = notifications.map(n => n._id || n.id);
+    // First load: remember what already exists, don't toast old notifications
+    if (knownIds.current === null) {
+      knownIds.current = new Set(ids);
+      return;
+    }
+    const fresh = notifications.filter(n => !knownIds.current.has(n._id || n.id));
+    if (!fresh.length) return;
+    fresh.forEach(n => knownIds.current.add(n._id || n.id));
+
+    const added = fresh.slice(0, 3).map(n => ({
+      key: n._id || n.id,
+      title: n.title,
+      message: n.message,
+      type: n.type || 'info',
+    }));
+    setToasts(prev => [...added, ...prev].slice(0, 4));
+    added.forEach(t => {
+      window.setTimeout(() => {
+        setToasts(prev => prev.filter(x => x.key !== t.key));
+      }, 4500);
+    });
+  }, [notifications]);
+
+  const dismiss = (key) => setToasts(prev => prev.filter(t => t.key !== key));
+
+  if (!toasts.length) return null;
+
+  return (
+    <div className="toast-host" aria-live="polite">
+      {toasts.map(t => (
+        <div key={t.key} className={`toast toast-${t.type}`} role="status">
+          <span className="toast-icon">{TOAST_ICONS[t.type] || TOAST_ICONS.info}</span>
+          <div className="toast-body">
+            <p className="toast-title">{t.title}</p>
+            <p className="toast-message">{t.message}</p>
+          </div>
+          <button
+            type="button"
+            className="toast-close"
+            onClick={() => dismiss(t.key)}
+            aria-label="Dismiss notification"
+          >
+            <FaTimes />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const Shell = () => {
   const { currentUser, loading } = useAuth();
@@ -56,6 +121,7 @@ const Shell = () => {
           {renderContent()}
         </div>
       </main>
+      <ToastHost />
     </div>
   );
 };

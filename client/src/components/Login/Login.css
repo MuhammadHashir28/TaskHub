@@ -296,7 +296,7 @@
   width: 100%;
   max-width: 450px;
   justify-self: end;
-  padding: clamp(20px, 2.4vw, 30px);
+  padding: clamp(22px, 2.8vw, 36px);
   border-radius: 22px;
   border: 1px solid transparent;
   background:
@@ -361,7 +361,7 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 999px;
   padding: 4px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .login-tab {
@@ -431,13 +431,13 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 14px;
 }
 
 .login-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -473,8 +473,8 @@
 .login-input {
   width: 100%;
   min-width: 0;
-  min-height: 42px;
-  padding: 10px 13px 10px 36px;
+  min-height: 44px;
+  padding: 11px 13px 11px 36px;
   background: rgba(6, 8, 28, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
@@ -528,7 +528,7 @@
 /* ===== SUBMIT ===== */
 .login-submit-btn {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   margin-top: 3px;
   padding: 11px;
   border: none;
@@ -692,7 +692,7 @@
 
 @media (max-width: 640px) {
   .login-page {
-    padding: 12px 10px 16px;
+    padding: 16px 14px 20px;
   }
 
   .login-shell {
@@ -702,13 +702,13 @@
 
   .login-card {
     max-width: 100%;
-    padding: 18px 14px;
+    padding: 22px 18px;
     border-radius: 18px;
   }
 
   .login-card-head {
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
 
   .login-card-logo {
@@ -734,7 +734,7 @@
 
   .login-input {
     font-size: 16px; /* avoids iOS auto-zoom */
-    padding: 10px 13px 10px 36px;
+    padding: 12px 13px 12px 36px;
   }
 
   .login-input-password {

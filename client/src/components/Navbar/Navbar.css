@@ -2,8 +2,8 @@
   width: 240px;
   min-width: 240px;
   height: 100vh;
-  background: var(--teams-surface);
-  border-right: 1px solid var(--teams-border);
+  background: linear-gradient(180deg, #0A1430 0%, #0B1736 60%, #0C1B3E 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -11,100 +11,89 @@
   left: 0;
   top: 0;
   z-index: 100;
-  box-shadow: var(--teams-shadow-sm);
+  box-shadow: 10px 0 40px rgba(8, 16, 40, 0.16);
+  color: var(--sidebar-text);
+  overflow: hidden;
 }
 
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 18px 16px;
-  border-bottom: 1px solid var(--teams-border);
+  gap: 12px;
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid var(--sidebar-border);
+  position: relative;
+  z-index: 1;
 }
 
 .brand-logo {
-  width: 36px;
-  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #6366F1, #4F46E5);
-  color: #fff;
-  border-radius: var(--teams-radius-lg);
-  font-size: 16px;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+  background: transparent;
+  color: #8B5CF6;
+  font-size: 26px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.45));
 }
 
 .brand-text {
   font-size: 18px;
   font-weight: 700;
-  color: var(--teams-text);
-  letter-spacing: -0.3px;
-  background: linear-gradient(135deg, #6366F1, #A855F7);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #fff;
+  letter-spacing: -0.4px;
+  background: none;
+  -webkit-text-fill-color: #fff;
+}
+
+.brand-text b {
+  color: #A78BFA;
+  -webkit-text-fill-color: #A78BFA;
+  font-weight: 700;
 }
 
 .navbar-tabs {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 12px 8px;
-  gap: 4px;
+  padding: 16px 14px;
+  gap: 7px;
   overflow-y: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .nav-tab {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   padding: 12px 14px;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
-  border-radius: var(--teams-radius);
-  color: var(--teams-text-secondary);
-  font-size: 14px;
+  border-radius: 10px;
+  color: var(--sidebar-text);
+  font-size: 13px;
   font-weight: 500;
   user-select: none;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
 }
 
 .nav-tab:hover {
-  background: var(--teams-surface-hover);
-  color: var(--teams-text);
-  transform: translateX(2px);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
 }
 
 .nav-tab.active {
-  background: var(--teams-primary-bg);
-  color: var(--teams-primary);
+  background: linear-gradient(135deg, #3358F4, #2445D6);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
   font-weight: 600;
-  box-shadow: var(--teams-shadow-xs);
-}
-
-.nav-tab:hover {
-  background: var(--teams-surface-hover);
-  color: var(--teams-text);
-}
-
-.nav-tab.active {
-  background: var(--teams-primary-bg);
-  color: var(--teams-primary);
-  font-weight: 600;
-}
-
-.nav-tab.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--teams-primary);
-  border-radius: 2px;
+  box-shadow: 0 10px 22px rgba(36, 69, 214, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .nav-icon {
@@ -115,11 +104,29 @@
 }
 
 .nav-tab:hover .nav-icon {
-  transform: scale(1.1);
+  transform: scale(1.08);
+}
+
+.nav-tab.active .nav-icon {
+  color: #fff;
 }
 
 .nav-label {
-  font-size: 14px;
+  font-size: 13px;
+}
+
+/* Notification bell inside the dark sidebar */
+.teams-navbar .np-trigger {
+  color: var(--sidebar-text);
+}
+
+.teams-navbar .nav-tab.active .np-trigger,
+.teams-navbar .np-trigger:hover {
+  color: #fff;
+}
+
+.teams-navbar .np-badge {
+  border-color: #0B1736;
 }
 
 .notification-badge {
@@ -142,9 +149,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-top: 1px solid var(--teams-border);
+  padding: 14px;
+  border-top: 1px solid var(--sidebar-border);
   gap: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  position: relative;
+  z-index: 1;
 }
 
 .navbar-user {
@@ -155,19 +165,18 @@
 }
 
 .navbar-avatar {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366F1, #A855F7);
+  background: linear-gradient(135deg, #8B5CF6, #4F7CFF);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   flex-shrink: 0;
-  box-shadow: var(--teams-shadow-sm);
-  border: 2px solid #fff;
+  border: 2px solid rgba(255, 255, 255, 0.16);
 }
 
 .navbar-user-info {
@@ -178,9 +187,9 @@
 }
 
 .navbar-user-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--teams-text);
+  color: #fff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -191,29 +200,29 @@
   font-weight: 500;
 }
 
-.navbar-user-role.admin { color: var(--teams-primary); }
-.navbar-user-role.user { color: var(--teams-text-muted); }
+.navbar-user-role.admin { color: #93A6FF; }
+.navbar-user-role.user { color: var(--sidebar-text); }
 
 .logout-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--teams-border);
-  background: var(--teams-surface);
-  border-radius: var(--teams-radius);
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--teams-text-secondary);
+  color: var(--sidebar-text);
   font-size: 14px;
   transition: all 0.2s ease;
   flex-shrink: 0;
 }
 
 .logout-btn:hover {
-  background: var(--teams-danger-bg);
-  color: var(--teams-danger);
-  border-color: var(--teams-danger);
+  background: rgba(239, 68, 68, 0.18);
+  color: #FF9B9B;
+  border-color: rgba(239, 68, 68, 0.4);
 }
 
 /* ===== MOBILE MENU BUTTON ===== */
@@ -222,24 +231,22 @@
   position: fixed;
   top: 16px;
   left: 16px;
-  z-index: 200;
+  z-index: 120;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--teams-border);
-  background: var(--teams-surface);
-  border-radius: var(--teams-radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0A1430;
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--teams-text);
+  color: #fff;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--teams-shadow-sm);
+  box-shadow: 0 6px 18px rgba(15, 30, 70, 0.22);
   transition: all 0.2s ease;
 }
 
 .mobile-menu-btn:hover {
-  background: var(--teams-primary-bg);
-  color: var(--teams-primary);
-  border-color: var(--teams-primary);
+  background: #1B2B63;
   transform: scale(1.05);
 }
 
@@ -251,7 +258,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(10, 18, 48, 0.5);
   backdrop-filter: blur(4px);
   z-index: 99;
   animation: fadeIn 0.2s ease;
@@ -277,6 +284,7 @@
     z-index: 150;
     transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: var(--teams-shadow-xl);
+    overscroll-behavior: contain;
   }
 
   .teams-navbar.open {
@@ -292,10 +300,6 @@
     padding: 12px 14px;
   }
 
-  .nav-tab.active::before {
-    display: block;
-  }
-
   .navbar-footer {
     flex-direction: row;
     padding: 12px 16px;
@@ -306,19 +310,13 @@
     display: flex;
   }
 
-  .notification-badge {
-    right: 10px;
-  }
-
   .navbar-brand {
-    padding: 18px 16px;
+    padding: 20px 16px;
     justify-content: flex-start;
   }
 
   .brand-logo {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
+    font-size: 26px;
   }
 
   .logout-btn {
@@ -340,13 +338,13 @@
     min-width: 260px;
   }
 
-  .brand-logo {
-    width: 32px;
-    height: 32px;
-    font-size: 14px;
-  }
-
   .navbar-brand {
-    padding: 14px 12px;
+    padding: 16px 12px;
+  }
+}
+
+@supports (height: 100dvh) {
+  .teams-navbar {
+    height: 100dvh;
   }
 }

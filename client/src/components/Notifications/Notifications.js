@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { FaBell, FaCheckCircle, FaExclamationTriangle, FaInfoCircle, FaTrash, FaCheckDouble, FaFilter, FaEnvelope, FaEnvelopeOpen } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import { NOTIFICATION_TYPE_COLORS } from '../../constants/theme';
 import api from '../../services/api';
 import './Notifications.css';
 
@@ -11,12 +12,7 @@ const typeIcons = {
   error: <FaExclamationTriangle className="notif-icon error" />
 };
 
-const typeColors = {
-  success: '#107C10',
-  warning: '#F2C811',
-  info: '#0F6CBD',
-  error: '#C4314B'
-};
+const typeColors = NOTIFICATION_TYPE_COLORS;
 
 const Notifications = () => {
   const { notifications, setNotifications } = useAuth();
@@ -151,7 +147,7 @@ const Notifications = () => {
         ) : (
           filteredNotifs.map(notif => (
             <div
-              key={notif.id}
+              key={notif._id || notif.id}
               className={`notification-item ${notif.read ? 'read' : 'unread'}`}
               onClick={() => !notif.read && markAsRead(notif)}
             >

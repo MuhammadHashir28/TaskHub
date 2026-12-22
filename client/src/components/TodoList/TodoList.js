@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { FaPlus, FaSearch, FaCalendarDay, FaFlag, FaCheck, FaColumns, FaEye, FaClock, FaTimes, FaCogs } from 'react-icons/fa';
+import { FaPlus, FaSearch, FaCalendarDay, FaFlag, FaCheck, FaColumns, FaEye, FaClock, FaTimes, FaCogs, FaTasks, FaPlayCircle, FaHourglassHalf, FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import TodoItem from './TodoItem';
 import AddTodoModal from './AddTodoModal';
 import StatusManager from '../StatusManager/StatusManager';
 import { useAuth } from '../../context/AuthContext';
+import { DEFAULT_STATUSES } from '../../constants/theme';
 import './TodoList.css';
 
 const priorities = ['All', 'High', 'Medium', 'Low'];
@@ -16,14 +17,6 @@ const STATUS_ICONS = {
   'Completed': <FaCheck size={12} />,
   'Cancelled': <FaTimes size={12} />,
 };
-
-const DEFAULT_STATUSES = [
-  { name: 'To Do', color: '#797775' },
-  { name: 'In Progress', color: '#0F6CBD' },
-  { name: 'In Review', color: '#8764B8' },
-  { name: 'Completed', color: '#107C10' },
-  { name: 'Cancelled', color: '#C4314B' },
-];
 
 const TodoList = () => {
   const { tasks, setTasks, setNotifications, currentUser, isAdmin, users, statuses, updateTask } = useAuth();
@@ -70,7 +63,7 @@ const TodoList = () => {
       const q = searchQuery.toLowerCase();
       result = result.filter(t => t.title?.toLowerCase().includes(q) || t.description?.toLowerCase().includes(q));
     }
-    if (filterPriority !== 'All') result = result.filter(t => t.priority === filterPriority);
+    if (filterPriority !== 'All') result = result.filter(t => (t.priority || '').toLowerCase() === filterPriority.toLowerCase());
     if (isAdmin && filterAssignee !== 'all') result = result.filter(t => t.assignedTo === filterAssignee);
 
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -98,7 +91,7 @@ const TodoList = () => {
 
     result.sort((a, b) => {
       if (sortBy === 'dueDate') { if (!a.dueDate) return 1; if (!b.dueDate) return -1; return new Date(a.dueDate) - new Date(b.dueDate); }
-      if (sortBy === 'priority') { const p = { High: 0, Medium: 1, Low: 2 }; return (p[a.priority] || 3) - (p[b.priority] || 3); }
+      if (sortBy === 'priority') { const p = { high: 0, medium: 1, low: 2 }; return (p[(a.priority || '').toLowerCase()] ?? 3) - (p[(b.priority || '').toLowerCase()] ?? 3); }
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
     return result;
@@ -198,11 +191,41 @@ const TodoList = () => {
       </div>
 
       <div className="todo-stats-bar">
-        <div className="stat-item"><span className="stat-number">{stats.total}</span><span className="stat-label">Total</span></div>
-        <div className="stat-item"><span className="stat-number accent">{stats.pending}</span><span className="stat-label">Active</span></div>
-        <div className="stat-item"><span className="stat-number info">{stats.inProgress}</span><span className="stat-label">In Progress</span></div>
-        <div className="stat-item"><span className="stat-number success">{stats.completed}</span><span className="stat-label">Completed</span></div>
-        <div className="stat-item"><span className="stat-number danger">{stats.overdue}</span><span className="stat-label">Overdue</span></div>
+        <div className="stat-item stat-total">
+          <span className="stat-icon"><FaTasks /></span>
+          <span className="stat-info">
+            <span className="stat-number">{stats.total}</span>
+            <span className="stat-label">Total</span>
+          </span>
+        </div>
+        <div className="stat-item stat-active">
+          <span className="stat-icon"><FaPlayCircle /></span>
+          <span className="stat-info">
+            <span className="stat-number">{stats.pending}</span>
+            <span className="stat-label">Active</span>
+          </span>
+        </div>
+        <div className="stat-item stat-progress">
+          <span className="stat-icon"><FaHourglassHalf /></span>
+          <span className="stat-info">
+            <span className="stat-number">{stats.inProgress}</span>
+            <span className="stat-label">In Progress</span>
+          </span>
+        </div>
+        <div className="stat-item stat-completed">
+          <span className="stat-icon"><FaCheckCircle /></span>
+          <span className="stat-info">
+            <span className="stat-number">{stats.completed}</span>
+            <span className="stat-label">Completed</span>
+          </span>
+        </div>
+        <div className="stat-item stat-overdue">
+          <span className="stat-icon"><FaExclamationTriangle /></span>
+          <span className="stat-info">
+            <span className="stat-number">{stats.overdue}</span>
+            <span className="stat-label">Overdue</span>
+          </span>
+        </div>
       </div>
 
       <div className="todo-toolbar">
@@ -219,7 +242,7 @@ const TodoList = () => {
           {isAdmin && (
             <select className="toolbar-select" value={filterAssignee} onChange={(e) => setFilterAssignee(e.target.value)}>
               <option value="all">All assignees</option>
-              {users.map(u => (<option key={u.id} value={u.email}>{u.name}</option>))}
+              {users.map(u => (<option key={u._id || u.id} value={u.email}>{u.name}</option>))}
             </select>
           )}
           <select className="toolbar-select" value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)}>
@@ -250,14 +273,24 @@ const TodoList = () => {
                 <div
                   key={status.name}
                   className={`status-column ${dragOverColumn === status.name ? 'drag-over' : ''}`}
+                  style={{ backgroundColor: `${status.color}0D`, borderColor: `${status.color}26` }}
                   onDragOver={(e) => handleDragOver(e, status.name)}
                   onDragLeave={handleDragLeave}
                   onDrop={(e) => handleDrop(e, status.name)}
                 >
-                  <div className="status-column-header" style={{ borderBottomColor: status.color }}>
-                    <span className="status-column-icon" style={{ color: status.color }}>{Icon}</span>
-                    <span className="status-column-name">{status.name}</span>
-                    <span className="status-column-count" style={{ background: `${status.color}1A`, color: status.color }}>{colTasks.length}</span>
+                  <div className="status-column-top">
+                    <div className="status-column-header" style={{ backgroundColor: status.color }}>
+                      <span className="status-column-icon">{Icon}</span>
+                      <span className="status-column-name">{status.name}</span>
+                      <span className="status-column-count">• {colTasks.length}</span>
+                    </div>
+                    <button
+                      className="status-column-add"
+                      onClick={() => setShowAddModal(true)}
+                      title={`Add a task to ${status.name}`}
+                    >
+                      <FaPlus size={12} />
+                    </button>
                   </div>
                   <div className="status-column-tasks">
                     {colTasks.map(task => (

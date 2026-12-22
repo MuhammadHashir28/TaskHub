@@ -100,7 +100,7 @@ const UserManager = () => {
           const assignedCount = taskCountByEmail[user.email] || 0;
           const isSelf = user.email === currentUser.email;
           return (
-            <div key={user.id} className="um-table-row">
+            <div key={user._id || user.id} className="um-table-row">
               <div className="um-col um-col-user">
                 <div className="um-avatar">{getInitials(user.name)}</div>
                 <div className="um-user-text">

@@ -1,10 +1,14 @@
 # TaskHub - Modern Task Management Application
 
-A professional, feature-rich task management application with a React frontend and Express/MongoDB backend, featuring a modern UI inspired by Microsoft Teams design language.
+A complete task-management app with a React frontend and an Express/MongoDB backend. TaskHub combines a Kanban board, calendar planner, notifications and role-based user management in a dark navy workspace UI.
 
-![TaskHub Dashboard Preview](./client/public/web-preview.png)
+![TaskHub dashboard](./docs/screenshots/dashboard.png)
 
+## 🖼️ Screens
 
+| Login | After login |
+| --- | --- |
+| ![TaskHub login screen](./docs/screenshots/login.png) | ![TaskHub dashboard](./docs/screenshots/dashboard.png) |
 
 ## ✨ Features
 
@@ -19,9 +23,7 @@ A professional, feature-rich task management application with a React frontend a
 - **User Roles** — Admin (full access) and Member (personal + team tasks)
 - **Search & Filter** — Powerful search and filtering capabilities
 - **Responsive UI** — Works on desktop, tablet, and mobile
-
-## 🚀 Quick Start
-
+- **Single-server mode** — the Express API also serves the built React app
 
 ## 🎨 Tech Stack
 
@@ -32,15 +34,21 @@ A professional, feature-rich task management application with a React frontend a
 | Auth | JWT (jsonwebtoken), bcryptjs |
 | Build | Create React App (react-scripts 5) |
 
-
-### 💡 Demo Credentials
-
-After seeding the database, you can log in with:
+## 📁 Project Structure
 
 ```
-Admin: admin@taskhub.com / admin123
-User:  john@example.com / john123
+TaskManagment-main/
+├── server.js          # Express entry - serves the API and the built React app
+├── routes/            # REST endpoints (auth, tasks, users, statuses, notifications)
+├── models/            # Mongoose schemas
+├── middleware/        # JWT auth middleware
+├── seed.js            # Demo data seeder
+├── client/            # React app (Create React App)
+├── docs/              # Screenshots and API notes
+└── .env.example
 ```
+
+## 🚀 Quick Start
 
 ### Prerequisites
 
@@ -55,31 +63,41 @@ cd TaskManagment-main
 npm run install:all
 ```
 
-> This runs `npm install` in both `client/` and `server/` directories.
+> This installs the backend dependencies at the repo root and the React dependencies in `client/`.
 
-### 2. Configure Server
+### 2. Configure Environment
 
 ```bash
-cp server/.env.example server/.env
-# Edit server/.env with your MongoDB URI and JWT secret
+cp .env.example .env
+# Edit .env with your MongoDB URI, JWT secret and PORT
 ```
 
 ### 3. Seed the Database (optional)
 
 ```bash
-cd server
-npm run seed
+npm run server:seed
 ```
 
-Demo credentials after seeding:
-| Role  | Email              | Password |
-|-------|--------------------|----------|
-| Admin | admin@taskhub.com  | admin123 |
-| User  | john@example.com   | john123  |
+### 4. Run the whole app on one server
 
-### 4. Start Development Servers
+```bash
+npm run client:build   # builds the React app into client/build
+npm start              # Express serves the API *and* the app
+```
 
-Run these in **two separate terminals**:
+Open **http://localhost:5001** (the port comes from `PORT` in `.env`).
+
+Or in one command:
+
+```bash
+npm run app            # build the client, then start the server
+```
+
+> If `client/build` doesn't exist, the server still runs API-only and logs a hint to build the client.
+
+### Development mode (two servers)
+
+Run these in **two separate terminals** if you want hot reload:
 
 ```bash
 # Terminal 1 — Backend
@@ -89,4 +107,18 @@ npm run server:dev
 npm run client
 ```
 
+The React dev server runs on `http://localhost:3000` and talks to the API at `http://localhost:5001` (configured in `client/.env`).
 
+### 💡 Demo Credentials
+
+After seeding the database, you can log in with:
+
+```
+Admin: admin@taskhub.com / admin123
+User:  john@example.com / john123
+```
+
+| Role  | Email              | Password |
+|-------|--------------------|----------|
+| Admin | admin@taskhub.com  | admin123 |
+| User  | john@example.com   | john123  |

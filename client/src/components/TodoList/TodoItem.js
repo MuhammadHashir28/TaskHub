@@ -1,22 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   FaTrash, FaEdit, FaFlag, FaClock, FaCheck, FaTimes, FaEye,
-  FaChevronDown, FaGripVertical, FaExchangeAlt, FaUser, FaEllipsisV
+  FaGripVertical, FaExchangeAlt, FaUser, FaEllipsisV
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import {
+  DEFAULT_STATUSES, STATUS_FALLBACK_COLORS, FALLBACK_STATUS_COLOR,
+  PRIORITY_COLORS, FALLBACK_PRIORITY_COLOR, formatPriority, TASK_COLORS, DEFAULT_TASK_COLOR
+} from '../../constants/theme';
 import './TodoItem.css';
-
-const TASK_COLORS = [
-  { name: 'Default', value: '#6264A7' },
-  { name: 'Red', value: '#C4314B' },
-  { name: 'Orange', value: '#CA5010' },
-  { name: 'Yellow', value: '#F2C811' },
-  { name: 'Green', value: '#107C10' },
-  { name: 'Teal', value: '#038387' },
-  { name: 'Blue', value: '#0F6CBD' },
-  { name: 'Purple', value: '#8764B8' },
-  { name: 'Pink', value: '#E3008C' },
-];
 
 const DEFAULT_STATUS_ICONS = {
   'To Do': <FaFlag size={10} />,
@@ -34,11 +26,9 @@ const getInitials = (name) => {
     : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const priorityColors = { 'High': '#C4314B', 'Medium': '#CA5010', 'Low': '#107C10' };
-
 const TodoItem = ({ task, statuses, onStatusChange }) => {
   const { tasks, setTasks, currentUser, isAdmin, users, setNotifications, deleteTask: deleteTaskApi, updateTask: updateTaskApi } = useAuth();
-  const taskColor = task.color || '#6264A7';
+  const taskColor = task.color || DEFAULT_TASK_COLOR;
   const [showEdit, setShowEdit] = useState(false);
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
   const [showAssignDropdown, setShowAssignDropdown] = useState(false);
@@ -214,40 +204,45 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
   const getStatusColor = (statusName) => {
     const s = (statuses || []).find(st => st.name === statusName);
     if (s) return s.color;
-    const fallback = { 'To Do': '#797775', 'In Progress': '#0F6CBD', 'In Review': '#8764B8', 'Completed': '#107C10', 'Cancelled': '#C4314B' };
-    return fallback[statusName] || '#797775';
+    const fallback = STATUS_FALLBACK_COLORS;
+    return fallback[statusName] || FALLBACK_STATUS_COLOR;
   };
 
-  const allStatuses = statuses && statuses.length > 0 ? statuses : [
-    { name: 'To Do', color: '#797775' }, { name: 'In Progress', color: '#0F6CBD' },
-    { name: 'In Review', color: '#8764B8' }, { name: 'Completed', color: '#107C10' },
-    { name: 'Cancelled', color: '#C4314B' },
-  ];
+  const allStatuses = statuses && statuses.length > 0 ? statuses : DEFAULT_STATUSES;
 
   const dueLabel = getDueDateLabel();
   const statusColor = getStatusColor(taskStatus || 'To Do');
+  const priorityColor = PRIORITY_COLORS[(task.priority || '').toLowerCase()] || FALLBACK_PRIORITY_COLOR;
   const assignee = users.find(u => u.email === taskAssignedTo);
   const creator = users.find(u => u.email === taskCreatedBy);
 
   return (
     <div
-      className={`todo-item ${task.status?.toLowerCase().replace(/\s+/g, '-') || 'to-do'} ${collapsed ? 'collapsed' : ''}`}
+      className={`todo-item ${taskStatus?.toLowerCase().replace(/\s+/g, '-') || 'to-do'} ${collapsed ? 'collapsed' : ''}`}
       draggable="true"
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
-      <div className="priority-border" style={{ background: priorityColors[task.priority] || priorityColors['Low'] }}></div>
-      <div className="color-tint" style={{ background: `${taskColor}08` }}></div>
       <div className="drag-handle" title="Drag to move"><FaGripVertical size={12} /></div>
 
       <div className="todo-content" onClick={() => canEdit && setShowEdit(true)}>
         <div className="todo-title-row">
-          <button className="collapse-btn" onClick={toggleCollapse} title={collapsed ? 'Expand' : 'Collapse'}>
-            <FaChevronDown className={`collapse-icon ${collapsed ? 'collapsed' : ''}`} />
+          <button
+            className="todo-status-btn"
+            style={{ background: `${statusColor}18`, color: statusColor }}
+            onClick={toggleCollapse}
+            title={collapsed ? 'Expand' : 'Collapse'}
+          >
+            {DEFAULT_STATUS_ICONS[taskStatus] || <FaFlag size={11} />}
           </button>
-          <span className="todo-title">{task.title}</span>
-          {task.status === 'Completed' && <FaCheck className="completed-overlay-icon" />}
-          <div className="todo-card-actions" ref={actionsMenuRef}>
+          <span className="todo-card-title">{task.title}</span>
+          <div className="todo-card-right">
+            {assignee && (
+              <span className="todo-avatar" style={{ background: statusColor }} title={assignee.name}>
+                {getInitials(assignee.name)}
+              </span>
+            )}
+            <div className="todo-card-actions" ref={actionsMenuRef}>
             <button className="hamburger-btn" onClick={toggleActionsMenu} title="Actions">
               <FaEllipsisV size={12} />
             </button>
@@ -307,27 +302,22 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
                 )}
               </div>
             )}
+            </div>
           </div>
         </div>
         {!collapsed && task.description && <p className="todo-description">{task.description}</p>}
         {!collapsed && (
           <div className="todo-meta">
-          <span className="status-pill" style={{ background: `${statusColor}1A`, color: statusColor }}>
-            {DEFAULT_STATUS_ICONS[task.status] || <FaFlag size={10} />}
-            <span>{task.status || 'To Do'}</span>
+          <span className="status-pill" style={{ background: `${statusColor}18`, color: statusColor }}>
+            {DEFAULT_STATUS_ICONS[taskStatus] || <FaFlag size={10} />}
+            <span>{taskStatus || 'To Do'}</span>
           </span>
-          <span className="priority-pill" style={{ color: priorityColors[task.priority] || priorityColors['Low'] }}>
-            <FaFlag size={10} /> {task.priority}
+          <span className="priority-pill" style={{ color: priorityColor, background: `${priorityColor}14` }}>
+            <FaFlag size={10} /> {formatPriority(task.priority)}
           </span>
           {dueLabel && (
             <span className={`due-date-chip ${dueLabel.className}`}>
               <FaClock size={10} /> {dueLabel.text}
-            </span>
-          )}
-          {assignee && (
-            <span className="assignee-chip" title={assignee.name}>
-              <div className="mini-avatar" style={{ background: statusColor }}>{getInitials(assignee.name)}</div>
-              <span className="assignee-name">{assignee.name.split(' ')[0]}</span>
             </span>
           )}
           {!isAdmin && creator && creator.email !== currentUser.email && (

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { FaChevronLeft, FaChevronRight, FaCalendarDay, FaCalendarWeek, FaFlag, FaCheckCircle, FaPlus } from 'react-icons/fa';
 import AddTodoModal from '../TodoList/AddTodoModal';
 import { useAuth } from '../../context/AuthContext';
+import { DEFAULT_TASK_COLOR } from '../../constants/theme';
 import './Planner.css';
 
 const Planner = () => {
@@ -198,7 +199,7 @@ const Planner = () => {
                     <div className="day-tasks">
                       {dayTasks.slice(0, 3).map(t => (
                         <div key={t.id || t._id} className={`day-task ${t.status === 'Completed' ? 'completed' : ''}`}>
-                          <span className="task-color-dot" style={{ backgroundColor: t.color || '#6264A7' }}></span>
+                          <span className="task-color-dot" style={{ backgroundColor: t.color || DEFAULT_TASK_COLOR }}></span>
                           <span>{t.title}</span>
                         </div>
                       ))}
@@ -227,7 +228,7 @@ const Planner = () => {
                       {dayTasks.map(t => (
                         <div key={t.id || t._id} className={`week-task ${t.status === 'Completed' ? 'completed' : ''}`}>
                           <div className="week-task-title">
-                            <span className="task-color-dot" style={{ backgroundColor: t.color || '#6264A7' }}></span>
+                            <span className="task-color-dot" style={{ backgroundColor: t.color || DEFAULT_TASK_COLOR }}></span>
                             {t.status === 'Completed' ? <FaCheckCircle size={12} /> : <FaFlag size={12} />}
                             <span>{t.title}</span>
                           </div>
@@ -252,7 +253,7 @@ const Planner = () => {
                 upcomingTasks.map(t => (
                   <div key={t.id || t._id} className="upcoming-item">
                     <div className="upcoming-item-left">
-                      <span className="task-color-dot" style={{ backgroundColor: t.color || '#6264A7' }}></span>
+                      <span className="task-color-dot" style={{ backgroundColor: t.color || DEFAULT_TASK_COLOR }}></span>
                       <div>
                         <p className="upcoming-title">{t.title}</p>
                         <span className="upcoming-date">

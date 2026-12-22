@@ -4,42 +4,61 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 :root {
-  /* Modern Professional Theme - Redesigned */
-  --teams-bg: #F8F9FA;
+  /* TaskHub theme - deep navy sidebar, light blue canvas, bright blue accents */
+  --teams-bg: #EAF1FA;
   --teams-surface: #FFFFFF;
-  --teams-surface-alt: #F1F3F5;
-  --teams-surface-hover: #E9ECEF;
-  --teams-border: #DEE2E6;
-  --teams-border-strong: #ADB5BD;
+  --teams-surface-alt: #F3F7FD;
+  --teams-surface-hover: #EDF3FC;
+  --teams-border: #E3EBF6;
+  --teams-border-strong: #C6D4E8;
 
-  --teams-primary: #6366F1;
-  --teams-primary-hover: #4F46E5;
-  --teams-primary-bg: #EEF2FF;
-  --teams-primary-bg-hover: #E0E7FF;
+  --teams-primary: #2F5BFF;
+  --teams-primary-hover: #2448D8;
+  --teams-primary-bg: #EDF1FF;
+  --teams-primary-bg-hover: #DFE6FF;
 
-  --teams-text: #212529;
-  --teams-text-secondary: #495057;
-  --teams-text-muted: #6C757D;
-  --teams-text-disabled: #ADB5BD;
+  --teams-text: #0F1E46;
+  --teams-text-secondary: #46557A;
+  --teams-text-muted: #8593B0;
+  --teams-text-disabled: #B4BFD6;
 
-  --teams-success: #10B981;
-  --teams-success-bg: #D1FAE5;
+  --teams-success: #22C55E;
+  --teams-success-bg: #E6F9EE;
   --teams-info: #3B82F6;
-  --teams-info-bg: #DBEAFE;
+  --teams-info-bg: #E8F0FF;
   --teams-warning: #F59E0B;
-  --teams-warning-bg: #FEF3C7;
+  --teams-warning-bg: #FFF4E0;
   --teams-danger: #EF4444;
-  --teams-danger-bg: #FEE2E2;
-  --teams-purple: #A855F7;
+  --teams-danger-bg: #FEECEC;
+  --teams-purple: #8B5CF6;
 
-  --teams-shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
-  --teams-shadow-sm: 0 2px 4px rgba(0,0,0,0.08);
-  --teams-shadow-md: 0 4px 12px rgba(0,0,0,0.1);
-  --teams-shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
-  --teams-shadow-xl: 0 12px 32px rgba(0,0,0,0.16);
-  --teams-radius: 8px;
-  --teams-radius-lg: 12px;
+  /* Dark navy sidebar + top bar */
+  --sidebar-bg: #0A1430;
+  --sidebar-bg-2: #0D1B3E;
+  --sidebar-text: #A9B6D4;
+  --sidebar-text-active: #FFFFFF;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-active: #2B4BD8;
+
+  --teams-shadow-xs: 0 1px 2px rgba(15, 30, 70, 0.05);
+  --teams-shadow-sm: 0 2px 8px rgba(15, 30, 70, 0.07);
+  --teams-shadow-md: 0 8px 22px rgba(15, 30, 70, 0.1);
+  --teams-shadow-lg: 0 14px 36px rgba(15, 30, 70, 0.14);
+  --teams-shadow-xl: 0 24px 60px rgba(15, 30, 70, 0.2);
+  --teams-radius: 10px;
+  --teams-radius-lg: 14px;
   --teams-radius-xl: 20px;
 }
 
@@ -48,7 +67,10 @@ body {
   font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #F8F9FA 0%, #E9ECEF 100%);
+  background:
+    radial-gradient(1100px 620px at 100% -10%, #F2F7FF 0%, transparent 60%),
+    radial-gradient(900px 520px at -10% 110%, #E2ECFB 0%, transparent 55%),
+    #EAF1FA;
   background-attachment: fixed;
   min-height: 100vh;
   color: var(--teams-text);
@@ -114,4 +136,16 @@ code {
 ::selection {
   background: var(--teams-primary-bg);
   color: var(--teams-primary);
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

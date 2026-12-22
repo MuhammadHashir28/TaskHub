@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const taskRoutes = require('./routes/tasks');
@@ -112,28 +113,33 @@ app.get('/api/diagnostic', async (req, res) => {
   }
 });
 
-// In production, serve the React build from ../client/build
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '..', 'client', 'build')));
-  app.get('*', (req, res) => {
-    if (!req.originalUrl.startsWith('/api')) {
-      res.sendFile(path.join(__dirname, '..', 'client', 'build', 'index.html'));
-    }
+// Unknown API routes
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});
+
+// Serve the React build from the same server when it exists.
+// Run `npm run build` in client/ (or `npm run client:build` from the root) first.
+const clientBuildPath = path.join(__dirname, 'client', 'build');
+const clientIndexPath = path.join(clientBuildPath, 'index.html');
+const hasClientBuild = fs.existsSync(clientIndexPath);
+
+if (hasClientBuild) {
+  app.use(express.static(clientBuildPath));
+  // SPA fallback - any non-API GET returns the React index.html
+  app.get('*', (req, res, next) => {
+    if (path.extname(req.path)) return next();
+    res.sendFile(clientIndexPath);
   });
 }
 
-// Error handling middleware
+// Error handling middleware (must be last)
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({
     message: 'Something went wrong!',
     error: process.env.NODE_ENV === 'development' ? err.message : {}
   });
-});
-
-// 404 handler (API only)
-app.use('/api', (req, res) => {
-  res.status(404).json({ message: 'Route not found' });
 });
 
 const PORT = process.env.PORT || 5000;
@@ -153,6 +159,11 @@ const connectWithRetry = async (retries = 3, delay = 2000) => {
         console.log(`🚀 Server running on port ${PORT}`);
         console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
         console.log(`🔗 API: http://localhost:${PORT}/api`);
+        if (hasClientBuild) {
+          console.log(`🌐 App (client + API): http://localhost:${PORT}`);
+        } else {
+          console.log(`ℹ️  No client build found - run "npm run client:build" to serve the UI from this server`);
+        }
         console.log(`\n💡 Demo Credentials:`);
         console.log(`   Admin: admin@taskhub.com / admin123`);
         console.log(`   User:  john@example.com / john123\n`);

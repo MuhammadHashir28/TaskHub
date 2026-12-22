@@ -1,20 +1,9 @@
 import React, { useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import { TASK_COLORS, DEFAULT_TASK_COLOR } from '../../constants/theme';
 import api from '../../services/api';
 import './AddTodoModal.css';
-
-const TASK_COLORS = [
-  { name: 'Default', value: '#6264A7' },
-  { name: 'Red', value: '#C4314B' },
-  { name: 'Orange', value: '#CA5010' },
-  { name: 'Yellow', value: '#F2C811' },
-  { name: 'Green', value: '#107C10' },
-  { name: 'Teal', value: '#038387' },
-  { name: 'Blue', value: '#0F6CBD' },
-  { name: 'Purple', value: '#8764B8' },
-  { name: 'Pink', value: '#E3008C' },
-];
 
 const AddTodoModal = ({ onClose, addNotification, preselectedDate, statuses }) => {
   const { setTasks, currentUser, isAdmin, users, statuses: allStatuses, createTask } = useAuth();
@@ -22,7 +11,7 @@ const AddTodoModal = ({ onClose, addNotification, preselectedDate, statuses }) =
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
   const [dueDate, setDueDate] = useState(preselectedDate || '');
-  const [taskColor, setTaskColor] = useState('#6264A7');
+  const [taskColor, setTaskColor] = useState(DEFAULT_TASK_COLOR);
   const [submitting, setSubmitting] = useState(false);
   // Resolve the status object to get its _id for the API
   const initialStatus = (statuses && statuses[0]?.name) || 'To Do';
@@ -116,7 +105,7 @@ const AddTodoModal = ({ onClose, addNotification, preselectedDate, statuses }) =
               <label className="form-label">Assign to</label>
               <select className="modal-select" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>
                 {users.map(u => (
-                  <option key={u.id} value={u.email}>
+                  <option key={u._id || u.id} value={u.email}>
                     {u.name} ({u.email}){u.email === currentUser.email ? ' — me' : ''}
                   </option>
                 ))}

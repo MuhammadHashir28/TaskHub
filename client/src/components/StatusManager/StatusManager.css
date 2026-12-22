@@ -140,7 +140,7 @@
   border: 1px solid var(--teams-text-muted);
   border-radius: var(--teams-radius);
   font-size: 14px;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: inherit;
   color: var(--teams-text);
   background: var(--teams-surface);
 }
@@ -198,7 +198,7 @@
   color: var(--teams-text-secondary);
   font-size: 13px;
   font-weight: 600;
-  font-family: 'Segoe UI', sans-serif;
+  font-family: inherit;
   transition: all 0.15s ease;
 }
 
@@ -223,4 +223,24 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+  .sm-view-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sm-actions {
+    opacity: 1;
+  }
+
+  .sm-name {
+    min-width: 90px;
+  }
+
+  .sm-edit-input {
+    font-size: 16px; /* avoids iOS auto-zoom */
+  }
 }

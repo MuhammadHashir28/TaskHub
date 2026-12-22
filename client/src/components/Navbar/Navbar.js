@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { FaClipboardList, FaCalendarAlt, FaTasks, FaUsers, FaSignOutAlt, FaBars } from 'react-icons/fa';
+import React, { useState, useEffect } from 'react';
+import { FaClipboardList, FaCalendarAlt, FaInfinity, FaUsers, FaSignOutAlt, FaBars } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopover from './NotificationPopover';
 import './Navbar.css';
@@ -15,6 +15,19 @@ const Navbar = ({ activeTab, setActiveTab }) => {
   const { currentUser, isAdmin, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Lock page scroll behind the mobile drawer and close it with Escape
+  useEffect(() => {
+    document.body.style.overflow = sidebarOpen ? 'hidden' : '';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    if (sidebarOpen) window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [sidebarOpen]);
+
   const handleTabClick = (tab) => {
     setActiveTab(tab);
     setSidebarOpen(false);
@@ -28,7 +41,12 @@ const Navbar = ({ activeTab, setActiveTab }) => {
   return (
     <>
       {/* Mobile hamburger menu */}
-      <button className="mobile-menu-btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
+      <button
+        className="mobile-menu-btn"
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        aria-label="Toggle navigation"
+        aria-expanded={sidebarOpen}
+      >
         <FaBars size={20} />
       </button>
 
@@ -37,8 +55,8 @@ const Navbar = ({ activeTab, setActiveTab }) => {
 
       <div className={`teams-navbar ${sidebarOpen ? 'open' : ''} `}>
         <div className="navbar-brand">
-          <div className="brand-logo"><FaTasks /></div>
-          <span className="brand-text">TaskHub</span>
+          <div className="brand-logo"><FaInfinity /></div>
+          <span className="brand-text">Task<b>Hub</b></span>
         </div>
 
       <div className="navbar-tabs">

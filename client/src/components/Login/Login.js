@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { FaTasks, FaSignInAlt, FaUserPlus, FaExclamationCircle, FaSpinner } from 'react-icons/fa';
+import {
+  FaInfinity, FaSignInAlt, FaUserPlus, FaExclamationCircle, FaSpinner,
+  FaEye, FaEyeSlash, FaShieldAlt, FaEnvelope, FaLock, FaUser, FaCheck, FaFolderOpen, FaClock
+} from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
@@ -9,6 +12,8 @@ const Login = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -47,6 +52,17 @@ const Login = () => {
     setName('');
     setEmail('');
     setPassword('');
+    setShowPassword(false);
+    setCapsLock(false);
+  };
+
+  // Arrow-key navigation between the two tabs (ARIA tabs pattern)
+  const handleTabKeyDown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = mode === 'signin' ? 'signup' : 'signin';
+    switchMode(next);
+    document.getElementById(`login-tab-${next}`)?.focus();
   };
 
   const fillDemoAdmin = () => {
@@ -58,102 +74,213 @@ const Login = () => {
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div className="login-brand">
-          <div className="login-logo"><FaTasks /></div>
-          <h1 className="login-title">TaskHub</h1>
-          <p className="login-tagline">
-            {mode === 'signin' ? 'Sign in to manage your tasks' : 'Create your account to get started'}
+      <div className="login-orb login-orb-1" aria-hidden="true" />
+      <div className="login-orb login-orb-2" aria-hidden="true" />
+      <div className="login-orb login-orb-3" aria-hidden="true" />
+
+      <div className="login-shell">
+        <aside className="login-hero">
+          <div className="login-hero-brand">
+            <span className="login-hero-logo"><FaInfinity /></span>
+            <span className="login-hero-name">Task<b>Hub</b></span>
+          </div>
+
+          <p className="login-hero-title">
+            Manage every task,
+            <br />
+            from <em>idea</em> to done.
           </p>
-        </div>
 
-        <div className="login-tabs">
-          <button
-            type="button"
-            className={`login-tab ${mode === 'signin' ? 'active' : ''}`}
-            onClick={() => switchMode('signin')}
-          >
-            <FaSignInAlt /> Sign in
-          </button>
-          <button
-            type="button"
-            className={`login-tab ${mode === 'signup' ? 'active' : ''}`}
-            onClick={() => switchMode('signup')}
-          >
-            <FaUserPlus /> Create account
-          </button>
-        </div>
+          <p className="login-hero-text">
+            One clean workspace for your team's tasks, planner and notifications.
+          </p>
 
-        {error && (
-          <div className="login-error">
-            <FaExclamationCircle /> {error}
-          </div>
-        )}
+          <div className="login-illustration" aria-hidden="true">
+            <span className="illus-orbit" />
+            <span className="illus-platform" />
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          {mode === 'signup' && (
-            <div className="login-field">
-              <label className="login-label">Full name</label>
-              <input
-                type="text"
-                className="login-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Doe"
-                autoComplete="name"
-              />
+            <div className="illus-card illus-task">
+              {[0, 1, 2].map((i) => (
+                <div className="illus-task-row" key={i}>
+                  <span className="illus-check"><FaCheck /></span>
+                  <span className={`illus-bar illus-bar-${i + 1}`} />
+                </div>
+              ))}
             </div>
-          )}
 
-          <div className="login-field">
-            <label className="login-label">Email</label>
-            <input
-              type="email"
-              className="login-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoFocus={mode === 'signin'}
-            />
-          </div>
-
-          <div className="login-field">
-            <label className="login-label">Password</label>
-            <input
-              type="password"
-              className="login-input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            />
-          </div>
-
-          <button type="submit" className="login-submit-btn" disabled={loading}>
-            {loading ? (
-              <>
-                <FaSpinner className="login-spinner" />
-                {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
-              </>
-            ) : (
-              mode === 'signin' ? 'Sign in' : 'Create account'
-            )}
-          </button>
-        </form>
-
-        {mode === 'signin' && (
-          <div className="login-demo-hint">
-            <p className="demo-hint-title">Demo admin account</p>
-            <div className="demo-credentials">
-              <code>admin@taskhub.com</code>
-              <code>admin123</code>
+            <div className="illus-card illus-calendar">
+              <div className="illus-cal-head">
+                <span className="illus-cal-dot" />
+                <span className="illus-cal-dot" />
+              </div>
+              <div className="illus-cal-grid">
+                {Array.from({ length: 9 }).map((_, i) => (
+                  <span key={i} className={`illus-cell ${i === 4 ? 'accent' : ''}`} />
+                ))}
+              </div>
+              <span className="illus-clock"><FaClock /></span>
             </div>
-            <button type="button" className="demo-fill-btn" onClick={fillDemoAdmin}>
-              Fill admin credentials
+
+            <div className="illus-card illus-folder">
+              <FaFolderOpen />
+            </div>
+          </div>
+        </aside>
+
+        <div className="login-card">
+          <div className="login-card-head">
+            <span className="login-card-logo"><FaInfinity /></span>
+            <div className="login-card-heading">
+              <h1 className="login-title">
+                {mode === 'signin' ? 'Welcome back' : 'Create account'}
+              </h1>
+              <p className="login-tagline">
+                {mode === 'signin' ? 'Sign in to manage your tasks' : 'Join TaskHub in a minute'}
+              </p>
+            </div>
+          </div>
+
+          <div className="login-tabs" role="tablist" aria-label="Authentication mode" onKeyDown={handleTabKeyDown}>
+            <button
+              id="login-tab-signin"
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signin'}
+              aria-controls="login-panel"
+              tabIndex={mode === 'signin' ? 0 : -1}
+              className={`login-tab ${mode === 'signin' ? 'active' : ''}`}
+              onClick={() => switchMode('signin')}
+            >
+              <FaSignInAlt /> Sign in
+            </button>
+            <button
+              id="login-tab-signup"
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
+              aria-controls="login-panel"
+              tabIndex={mode === 'signup' ? 0 : -1}
+              className={`login-tab ${mode === 'signup' ? 'active' : ''}`}
+              onClick={() => switchMode('signup')}
+            >
+              <FaUserPlus /> Create account
             </button>
           </div>
-        )}
+
+          <div id="login-panel" role="tabpanel" aria-labelledby={`login-tab-${mode}`}>
+            {error && (
+              <div className="login-error" role="alert">
+                <FaExclamationCircle /> {error}
+              </div>
+            )}
+
+            <form className="login-form" onSubmit={handleSubmit}>
+            {mode === 'signup' && (
+              <div className="login-field">
+                <label className="login-label" htmlFor="login-name"><FaUser /> Full name</label>
+                <div className="login-input-wrap">
+                  <FaUser className="login-input-icon" />
+                  <input
+                    id="login-name"
+                    name="name"
+                    type="text"
+                    className="login-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jane Doe"
+                    autoComplete="name"
+                    autoCapitalize="words"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="login-field">
+              <label className="login-label" htmlFor="login-email"><FaEnvelope /> Email address</label>
+              <div className="login-input-wrap">
+                <FaEnvelope className="login-input-icon" />
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  className="login-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  autoFocus={mode === 'signin'}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  inputMode="email"
+                />
+              </div>
+            </div>
+
+            <div className="login-field">
+              <label className="login-label" htmlFor="login-password"><FaLock /> Password</label>
+              <div className="login-input-wrap">
+                <FaLock className="login-input-icon" />
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="login-input login-input-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  onKeyUp={(e) => setCapsLock(e.getModifierState && e.getModifierState('CapsLock'))}
+                  onBlur={() => setCapsLock(false)}
+                  placeholder="Enter your password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                />
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+              {capsLock && (
+                <span className="login-hint" role="status">
+                  <FaExclamationCircle /> Caps Lock is on
+                </span>
+              )}
+            </div>
+
+            <button type="submit" className="login-submit-btn" disabled={loading} aria-busy={loading}>
+              {loading ? (
+                <>
+                  <FaSpinner className="login-spinner" />
+                  {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
+                </>
+              ) : (
+                <>
+                  {mode === 'signin' ? <FaSignInAlt /> : <FaUserPlus />}
+                  {mode === 'signin' ? 'Sign in' : 'Create account'}
+                </>
+              )}
+            </button>
+            </form>
+          </div>
+
+          {mode === 'signin' && (
+            <>
+              <div className="login-divider"><span>or continue with</span></div>
+
+              <button type="button" className="login-demo-btn" onClick={fillDemoAdmin}>
+                <FaShieldAlt /> Demo Admin Account
+              </button>
+
+              <div className="login-demo-chips">
+                <span><FaUser /> admin@taskhub.com</span>
+                <span><FaLock /> admin123</span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

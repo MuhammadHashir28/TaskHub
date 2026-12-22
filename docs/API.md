@@ -19,24 +19,19 @@ Backend API for TaskHub application built with Express.js and MongoDB.
 
 ## 🔧 Installation
 
-1. Navigate to the server directory:
-```bash
-cd server
-```
-
-2. Install dependencies:
+1. From the repo root, install dependencies:
 ```bash
 npm install
 ```
 
-3. Create `.env` file:
+2. Create `.env` file:
 ```bash
 cp .env.example .env
 ```
 
-4. Update `.env` with your configuration:
+3. Update `.env` with your configuration:
 ```env
-PORT=5000
+PORT=5001
 MONGODB_URI=mongodb://localhost:27017/taskhub
 JWT_SECRET=your_jwt_secret_key_here_change_in_production
 NODE_ENV=development
@@ -51,15 +46,15 @@ npm start
 
 ### Start with auto-reload (development):
 ```bash
-npm run dev
+npm run server:dev
 ```
 
 ### Seed the database with dummy data:
 ```bash
-npm run seed
+npm run server:seed
 ```
 
-The server will start on `http://localhost:5000`
+The server will start on `http://localhost:5001` (or the `PORT` in `.env`).
 
 ## 📚 API Endpoints
 
@@ -177,3 +172,17 @@ After seeding the database, you can use these credentials:
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
+
+## Serving the React app from the API server
+
+When `client/build` exists, the Express server also serves the built frontend (SPA),
+so the whole app runs on a single origin/port:
+
+```bash
+npm run client:build
+npm start
+```
+
+Open http://localhost:5001 (or the `PORT` configured in `.env`).
+API routes stay under `/api`; every other GET falls back to `index.html`.
+Without a build the server runs API-only.

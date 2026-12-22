@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
 import { FaTimes, FaPlus, FaTrash, FaGripVertical, FaEdit, FaCheck, FaBan } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import {
+  DEFAULT_STATUSES as BASE_STATUSES,
+  PRESET_STATUS_COLORS,
+} from '../../constants/theme';
 import './StatusManager.css';
 
-const DEFAULT_STATUSES = [
-  { name: 'To Do', color: '#797775', isDefault: true },
-  { name: 'In Progress', color: '#0F6CBD', isDefault: true },
-  { name: 'In Review', color: '#8764B8', isDefault: true },
-  { name: 'Completed', color: '#107C10', isDefault: true },
-  { name: 'Cancelled', color: '#C4314B', isDefault: true },
-];
+const DEFAULT_STATUSES = BASE_STATUSES.map((status) => ({ ...status, isDefault: true }));
 
-const PRESET_COLORS = [
-  '#797775', '#0F6CBD', '#8764B8', '#107C10', '#C4314B',
-  '#CA5010', '#F2C811', '#038387', '#6264A7', '#E3008C',
-  '#005A9E', '#498205', '#B4009E', '#D83B01', '#00CC6A',
-];
+const PRESET_COLORS = PRESET_STATUS_COLORS;
 
 const StatusManager = ({ onClose }) => {
   const { statuses, setStatuses, tasks } = useAuth();
@@ -24,7 +18,7 @@ const StatusManager = ({ onClose }) => {
   const [editName, setEditName] = useState('');
   const [editColor, setEditColor] = useState('');
   const [newStatusName, setNewStatusName] = useState('');
-  const [newStatusColor, setNewStatusColor] = useState('#0F6CBD');
+  const [newStatusColor, setNewStatusColor] = useState('#2F6BFF');
   const [showAddForm, setShowAddForm] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
@@ -92,7 +86,7 @@ const StatusManager = ({ onClose }) => {
     };
     setStatuses(prev => [...prev, newStatus]);
     setNewStatusName('');
-    setNewStatusColor('#0F6CBD');
+    setNewStatusColor('#2F6BFF');
     setShowAddForm(false);
     showFeedback('success', `"${newStatus.name}" added.`);
   };

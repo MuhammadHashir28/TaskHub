@@ -3,7 +3,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 16px clamp(16px, 4vw, 44px) 24px;
+  padding: 28px clamp(16px, 4vw, 44px) 28px;
   background: #05061B;
   color: #F8FAFF;
   position: relative;
@@ -692,7 +692,7 @@
 
 @media (max-width: 640px) {
   .login-page {
-    padding: 16px 14px 20px;
+    padding: 24px 14px 20px;
   }
 
   .login-shell {

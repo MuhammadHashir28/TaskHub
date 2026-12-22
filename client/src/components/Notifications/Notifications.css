@@ -45,35 +45,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   color: var(--teams-text-muted);
   flex-wrap: wrap;
-}
-
-.notifications-filter-bar .filter-chip {
-  padding: 6px 14px;
-  background: var(--teams-surface);
-  border: 1px solid var(--teams-border);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--teams-text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.notifications-filter-bar .filter-chip:hover {
-  background: var(--teams-surface-hover);
-  color: var(--teams-text);
-  border-color: var(--teams-text-muted);
-}
-
-.notifications-filter-bar .filter-chip.active {
-  background: var(--teams-primary);
-  border-color: var(--teams-primary);
-  color: #fff;
 }
 
 .notifications-list {
@@ -257,12 +231,12 @@
 }
 
 .empty-notifications .empty-icon {
-  font-size: 48px;
+  font-size: 56px;
   color: var(--teams-text-disabled);
 }
 
 .empty-notifications h3 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--teams-text);
 }

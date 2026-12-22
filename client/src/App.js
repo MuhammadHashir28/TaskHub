@@ -89,6 +89,13 @@ const ToastHost = () => {
 const Shell = () => {
   const { currentUser, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('todo');
+  const contentRef = useRef(null);
+
+  // Always start a newly selected page at the top
+  useEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   if (loading) {
     return <LoadingScreen />;
@@ -117,7 +124,7 @@ const Shell = () => {
     <div className="app-container">
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
       <main className="main-content">
-        <div className="content-area">
+        <div className="content-area" ref={contentRef}>
           {renderContent()}
         </div>
       </main>

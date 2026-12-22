@@ -15,6 +15,23 @@ textarea {
   font-family: inherit;
 }
 
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--teams-primary);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--teams-primary);
+}
+
 :root {
   /* TaskHub theme - deep navy sidebar, light blue canvas, bright blue accents */
   --teams-bg: #EAF1FA;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FaClipboardList, FaCalendarAlt, FaInfinity, FaUsers, FaSignOutAlt, FaBars } from 'react-icons/fa';
+import { FaClipboardList, FaCalendarAlt, FaInfinity, FaUsers, FaSignOutAlt, FaBars, FaTimes } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopover from './NotificationPopover';
 import './Navbar.css';
@@ -57,6 +57,14 @@ const Navbar = ({ activeTab, setActiveTab }) => {
         <div className="navbar-brand">
           <div className="brand-logo"><FaInfinity /></div>
           <span className="brand-text">Task<b>Hub</b></span>
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close navigation"
+          >
+            <FaTimes />
+          </button>
         </div>
 
       <nav className="navbar-tabs" aria-label="Main navigation">

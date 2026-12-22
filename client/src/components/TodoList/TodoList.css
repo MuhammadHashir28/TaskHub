@@ -22,7 +22,7 @@
 }
 
 .todo-title {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--teams-text);
   margin: 0;
@@ -115,11 +115,19 @@
   flex-shrink: 0;
 }
 
-.stat-total .stat-icon { background: #E8EEFF; color: #1D3FA8; }
-.stat-active .stat-icon { background: #E8F0FF; color: #3B82F6; }
-.stat-progress .stat-icon { background: #FFF1DE; color: #F59E0B; }
-.stat-completed .stat-icon { background: #E3F8EC; color: #16A34A; }
-.stat-overdue .stat-icon { background: #FEECEC; color: #EF4444; }
+.stat-total .stat-icon { background: #E8EEFF; color: #1D3FA8; box-shadow: 0 8px 18px rgba(47, 91, 255, 0.16); }
+.stat-active .stat-icon { background: #E8F0FF; color: #3B82F6; box-shadow: 0 8px 18px rgba(59, 130, 246, 0.16); }
+.stat-progress .stat-icon { background: #FFF1DE; color: #F59E0B; box-shadow: 0 8px 18px rgba(245, 158, 11, 0.18); }
+.stat-completed .stat-icon { background: #E3F8EC; color: #16A34A; box-shadow: 0 8px 18px rgba(34, 197, 94, 0.18); }
+.stat-overdue .stat-icon { background: #FEECEC; color: #EF4444; box-shadow: 0 8px 18px rgba(239, 68, 68, 0.18); }
+
+.stat-icon {
+  transition: transform 0.2s ease;
+}
+
+.stat-item:hover .stat-icon {
+  transform: scale(1.06);
+}
 
 .stat-info {
   display: flex;
@@ -274,7 +282,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 20px;
+  padding: 10px 18px;
   background: linear-gradient(135deg, #3358F4, #2445D6);
   color: #fff;
   border: none;
@@ -328,6 +336,16 @@
   overflow-x: auto;
   min-height: 400px;
   -webkit-overflow-scrolling: touch;
+}
+
+.todo-board::-webkit-scrollbar {
+  height: 8px;
+}
+
+.todo-board::-webkit-scrollbar-thumb {
+  background: var(--teams-border-strong);
+  border-radius: 4px;
+  border: none;
 }
 
 .todo-board-1 { grid-template-columns: 1fr; }
@@ -416,10 +434,33 @@
   transform: scale(1.08);
 }
 
+.status-column-add svg {
+  transition: transform 0.2s ease;
+}
+
+.status-column-add:hover svg {
+  transform: rotate(90deg);
+}
+
 .status-column-tasks {
   display: flex;
   flex-direction: column;
   gap: 9px;
+}
+
+/* Cards ease in with a tiny stagger */
+.status-column-tasks .todo-item {
+  animation: cardIn 0.28s ease backwards;
+}
+
+.status-column-tasks .todo-item:nth-child(2) { animation-delay: 0.04s; }
+.status-column-tasks .todo-item:nth-child(3) { animation-delay: 0.08s; }
+.status-column-tasks .todo-item:nth-child(4) { animation-delay: 0.12s; }
+.status-column-tasks .todo-item:nth-child(5) { animation-delay: 0.16s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .status-column-empty {
@@ -452,14 +493,14 @@
 }
 
 .empty-state-icon {
-  font-size: 64px;
+  font-size: 56px;
   color: var(--teams-text-muted);
   opacity: 0.5;
   margin-bottom: 8px;
 }
 
 .empty-state h3 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--teams-text);
   margin: 0;

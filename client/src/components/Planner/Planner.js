@@ -215,6 +215,7 @@ const Planner = () => {
             <div className="week-view">
               {weekDays.length === 0 ? (
                 <div className="week-empty-state">
+                  <FaCalendarWeek className="week-empty-icon" />
                   <p>No tasks scheduled for this week</p>
                 </div>
               ) : (

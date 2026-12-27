@@ -1,9 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FaTrash, FaEdit, FaFlag, FaClock, FaCheck, FaTimes, FaEye,
-  FaGripVertical, FaExchangeAlt, FaUser, FaEllipsisV
+  FaGripVertical, FaExchangeAlt, FaUser, FaEllipsisV, FaArrowLeft
 } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
+import { makeLocalNotification } from '../../utils/notifications';
 import {
   DEFAULT_STATUSES, STATUS_FALLBACK_COLORS, FALLBACK_STATUS_COLOR,
   PRIORITY_COLORS, FALLBACK_PRIORITY_COLOR, formatPriority, TASK_COLORS, DEFAULT_TASK_COLOR
@@ -26,14 +28,17 @@ const getInitials = (name) => {
     : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
 
-const TodoItem = ({ task, statuses, onStatusChange }) => {
+const TodoItem = ({ task, statuses, onStatusChange, board = false }) => {
   const { tasks, setTasks, currentUser, isAdmin, users, setNotifications, deleteTask: deleteTaskApi, updateTask: updateTaskApi } = useAuth();
   const taskColor = task.color || DEFAULT_TASK_COLOR;
   const [showEdit, setShowEdit] = useState(false);
   const [showStatusDropdown, setShowStatusDropdown] = useState(false);
   const [showAssignDropdown, setShowAssignDropdown] = useState(false);
   const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const [menuPos, setMenuPos] = useState(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [isTouch] = useState(() => typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: none) and (pointer: coarse)').matches);
 
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDescription, setEditDescription] = useState(task.description);
@@ -49,53 +54,118 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
   const [editStatus, setEditStatus] = useState(taskStatus || 'To Do');
   const [editAssignedTo, setEditAssignedTo] = useState(taskAssignedTo || currentUser?.email || '');
 
-  const dropdownRef = useRef(null);
-  const assignRef = useRef(null);
-  const actionsMenuRef = useRef(null);
+  const hamburgerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const canEdit = isAdmin || taskCreatedBy === currentUser?.email || taskAssignedTo === currentUser?.email;
   const canDelete = isAdmin || taskCreatedBy === currentUser?.email;
 
-  // Close dropdowns on outside click
+  const closeActionsMenu = () => {
+    setShowActionsMenu(false);
+    setShowStatusDropdown(false);
+    setShowAssignDropdown(false);
+  };
+
+  // Keep the portaled menu fully inside the viewport even after switching to a taller submenu
+  useLayoutEffect(() => {
+    if (!showActionsMenu || !menuRef.current) return;
+    const el = menuRef.current;
+    el.style.transform = '';
+    const r = el.getBoundingClientRect();
+    const pad = 10;
+    let dx = 0;
+    let dy = 0;
+    if (r.right > window.innerWidth - pad) dx = window.innerWidth - pad - r.right;
+    if (r.left + dx < pad) dx = pad - r.left;
+    if (r.bottom > window.innerHeight - pad) dy = window.innerHeight - pad - r.bottom;
+    if (r.top + dy < pad) dy = pad - r.top;
+    el.style.transform = (dx || dy) ? `translate(${dx}px, ${dy}px)` : '';
+  }, [showActionsMenu, showStatusDropdown, showAssignDropdown, menuPos]);
+
+  // Close the portaled menu on outside click, Escape, scroll or resize
   useEffect(() => {
-    const handleClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setShowStatusDropdown(false);
-      if (assignRef.current && !assignRef.current.contains(e.target)) setShowAssignDropdown(false);
-      if (actionsMenuRef.current && !actionsMenuRef.current.contains(e.target)) setShowActionsMenu(false);
+    const handlePointer = (e) => {
+      if (!showActionsMenu) return;
+      if ((menuRef.current && menuRef.current.contains(e.target)) ||
+          (hamburgerRef.current && hamburgerRef.current.contains(e.target))) return;
+      closeActionsMenu();
     };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
+    const handleKey = (e) => { if (e.key === 'Escape') closeActionsMenu(); };
+    const handleScroll = (e) => {
+      if (menuRef.current && menuRef.current.contains(e.target)) return;
+      closeActionsMenu();
+    };
+    document.addEventListener('mousedown', handlePointer);
+    document.addEventListener('touchstart', handlePointer);
+    document.addEventListener('keydown', handleKey);
+    window.addEventListener('scroll', handleScroll, true);
+    window.addEventListener('resize', closeActionsMenu);
+    return () => {
+      document.removeEventListener('mousedown', handlePointer);
+      document.removeEventListener('touchstart', handlePointer);
+      document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', closeActionsMenu);
+    };
+  }, [showActionsMenu]);
+
+  // Always open the edit form with the latest task values
+  useEffect(() => {
+    if (!showEdit) return;
+    setEditTitle(task.title);
+    setEditDescription(task.description);
+    setEditPriority(task.priority);
+    setEditDueDate(task.dueDate ? task.dueDate.split('T')[0] : '');
+    setEditColor(taskColor);
+    setEditStatus(taskStatus || 'To Do');
+    setEditAssignedTo(taskAssignedTo || currentUser?.email || '');
+  }, [showEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleActionsMenu = (e) => {
     e.stopPropagation();
-    setShowActionsMenu(prev => !prev);
+    if (showActionsMenu) {
+      closeActionsMenu();
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const width = 188;
+    const estimatedHeight = 210;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < estimatedHeight && rect.top > spaceBelow;
+    setMenuPos({
+      left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)),
+      ...(openUp
+        ? { top: 'auto', bottom: window.innerHeight - rect.top + 6 }
+        : { top: rect.bottom + 6, bottom: 'auto' }),
+      width,
+      openUp,
+    });
+    setShowActionsMenu(true);
     setShowStatusDropdown(false);
     setShowAssignDropdown(false);
   };
 
   const addNotification = (title, message, type = 'info') => {
-    setNotifications(prev => [{
-      id: Date.now().toString(), title, message, type, read: false,
-      createdAt: new Date().toISOString()
-    }, ...prev]);
+    setNotifications(prev => [makeLocalNotification(title, message, type), ...prev]);
   };
 
   const moveStatus = (newStatus) => {
     const statusObj = allStatuses.find(s => s.name === newStatus);
     const statusValue = statusObj?._id || newStatus;
+    const previousTasks = tasks;
     const updated = tasks.map(t =>
-      (t._id === taskId || t.id === taskId) ? { ...t, status: statusValue, updatedAt: new Date().toISOString() } : t
+      (t._id === taskId || t.id === taskId) ? { ...t, status: statusObj || statusValue, updatedAt: new Date().toISOString() } : t
     );
     setTasks(updated);
-    setShowStatusDropdown(false);
+    closeActionsMenu();
     addNotification('Status Updated', `"${task.title}" moved to ${newStatus}`, newStatus === 'Completed' ? 'success' : 'info');
     if (onStatusChange) onStatusChange();
 
-    // Persist status change to API
+    // Persist status change to API, rolling back on failure
     if (taskId && taskId.toString().length === 24) {
       updateTaskApi(taskId, { status: statusValue }).catch(err => {
         console.error('Failed to persist status change:', err);
+        setTasks(previousTasks);
         addNotification('Error', `Failed to update status: ${err.message || 'Unknown error'}`, 'error');
       });
     }
@@ -103,31 +173,35 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
 
   const reassignTask = (newEmail) => {
     const assigneeUser = users.find(u => u.email === newEmail);
+    if (!assigneeUser?._id) return;
+    const previousTasks = tasks;
     const updated = tasks.map(t =>
-      (t._id === taskId || t.id === taskId) ? { ...t, assignedTo: newEmail, updatedAt: new Date().toISOString() } : t
+      (t._id === taskId || t.id === taskId) ? { ...t, assignedTo: assigneeUser, updatedAt: new Date().toISOString() } : t
     );
     setTasks(updated);
-    setShowAssignDropdown(false);
-    const assigneeName = assigneeUser?.name || newEmail;
-    addNotification('Task Reassigned', `"${task.title}" assigned to ${assigneeName}`, 'info');
+    closeActionsMenu();
+    addNotification('Task Reassigned', `"${task.title}" assigned to ${assigneeUser.name}`, 'info');
 
-    // Persist reassignment to API
-    if (taskId && taskId.toString().length === 24 && assigneeUser?._id) {
+    // Persist reassignment to API, rolling back on failure
+    if (taskId && taskId.toString().length === 24) {
       updateTaskApi(taskId, { assignedTo: assigneeUser._id }).catch(err => {
         console.error('Failed to persist reassignment:', err);
+        setTasks(previousTasks);
         addNotification('Error', `Failed to reassign task: ${err.message || 'Unknown error'}`, 'error');
       });
     }
   };
 
   const deleteTask = () => {
+    const previousTasks = tasks;
     setTasks(prev => prev.filter(t => t._id !== taskId && t.id !== taskId));
     addNotification('Task Deleted', `"${task.title}" has been removed.`, 'warning');
 
-    // Persist deletion to API
+    // Persist deletion to API, restoring on failure
     if (taskId && taskId.toString().length === 24) {
       deleteTaskApi(taskId).catch(err => {
         console.error('Failed to persist task deletion:', err);
+        setTasks(previousTasks);
         addNotification('Error', `Failed to delete task: ${err.message || 'Unknown error'}`, 'error');
       });
     }
@@ -139,25 +213,26 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
     const statusObj = allStatuses.find(s => s.name === editStatus);
     const statusValue = statusObj?._id || editStatus;
     const assigneeUser = users.find(u => u.email === editAssignedTo);
-    const assignedToValue = isAdmin ? (assigneeUser?._id || assigneeUser?.id || editAssignedTo) : undefined;
+    const assignedToValue = isAdmin ? (assigneeUser?._id || assigneeUser?.id) : undefined;
+    const previousTasks = tasks;
 
     const updated = tasks.map(t =>
       (t._id === taskId || t.id === taskId) ? {
-        ...t, title: editTitle, description: editDescription, priority: editPriority,
+        ...t, title: editTitle.trim(), description: editDescription, priority: editPriority,
         dueDate: editDueDate ? new Date(editDueDate).toISOString() : null,
-        color: editColor, status: statusValue,
-        assignedTo: isAdmin ? editAssignedTo : t.assignedTo,
+        color: editColor, status: statusObj || statusValue,
+        assignedTo: isAdmin ? (assigneeUser || t.assignedTo) : t.assignedTo,
         updatedAt: new Date().toISOString()
       } : t
     );
     setTasks(updated);
     setShowEdit(false);
-    addNotification('Task Updated', `"${editTitle}" has been updated.`, 'info');
+    addNotification('Task Updated', `"${editTitle.trim()}" has been updated.`, 'info');
 
-    // Persist edit to API
+    // Persist edit to API, rolling back on failure
     if (taskId && taskId.toString().length === 24) {
       const apiData = {
-        title: editTitle,
+        title: editTitle.trim(),
         description: editDescription,
         priority: editPriority,
         dueDate: editDueDate ? new Date(editDueDate).toISOString() : null,
@@ -167,6 +242,7 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
       if (assignedToValue) apiData.assignedTo = assignedToValue;
       updateTaskApi(taskId, apiData).catch(err => {
         console.error('Failed to persist task edit:', err);
+        setTasks(previousTasks);
         addNotification('Error', `Failed to save changes: ${err.message || 'Unknown error'}`, 'error');
       });
     }
@@ -218,11 +294,12 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
 
   return (
     <div
-      className={`todo-item ${taskStatus?.toLowerCase().replace(/\s+/g, '-') || 'to-do'} ${collapsed ? 'collapsed' : ''}`}
-      draggable="true"
+      className={`todo-item ${board ? 'board-view' : ''} ${taskStatus?.toLowerCase().replace(/\s+/g, '-') || 'to-do'} ${collapsed ? 'collapsed' : ''}`}
+      draggable={!isTouch}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
+      <span className="todo-accent" style={{ background: statusColor }} aria-hidden="true" />
       <div className="drag-handle" title="Drag to move"><FaGripVertical size={12} /></div>
 
       <div className="todo-content" onClick={() => canEdit && setShowEdit(true)}>
@@ -235,85 +312,33 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
           >
             {DEFAULT_STATUS_ICONS[taskStatus] || <FaFlag size={11} />}
           </button>
-          <span className="todo-card-title">{task.title}</span>
+          <span className="todo-card-title" title={task.title}>{task.title}</span>
           <div className="todo-card-right">
-            {assignee && (
-              <span className="todo-avatar" style={{ background: statusColor }} title={assignee.name}>
-                {getInitials(assignee.name)}
-              </span>
-            )}
-            <div className="todo-card-actions" ref={actionsMenuRef}>
-            <button className="hamburger-btn" onClick={toggleActionsMenu} title="Actions">
-              <FaEllipsisV size={12} />
-            </button>
-            {showActionsMenu && (
-              <div className="actions-dropdown-menu">
-                <div className="actions-dropdown-wrapper" ref={dropdownRef}>
-                  <button className="actions-menu-item" onClick={(e) => { e.stopPropagation(); setShowStatusDropdown(!showStatusDropdown); }}>
-                    <FaExchangeAlt size={12} />
-                    <span>Change Status</span>
-                  </button>
-                  {showStatusDropdown && (
-                    <div className="status-dropdown-menu">
-                      <div className="dropdown-header">Move to</div>
-                      {allStatuses.map(s => (
-                        <button key={s.name} className={`status-option ${taskStatus === s.name ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); moveStatus(s.name); }}>
-                          <span className="status-option-dot" style={{ background: s.color }}></span>
-                          {s.name}
-                          {taskStatus === s.name && <FaCheck size={10} className="status-option-check" />}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {isAdmin && (
-                  <div className="actions-dropdown-wrapper" ref={assignRef}>
-                    <button className="actions-menu-item" onClick={(e) => { e.stopPropagation(); setShowAssignDropdown(!showAssignDropdown); }}>
-                      <FaUser size={12} />
-                      <span>Reassign</span>
-                    </button>
-                    {showAssignDropdown && (
-                      <div className="assign-dropdown-menu">
-                        <div className="dropdown-header">Assign to</div>
-                        {users.map(u => (
-                          <button key={u._id || u.id} className={`assign-option ${taskAssignedTo === u.email ? 'active' : ''}`} onClick={(e) => { e.stopPropagation(); reassignTask(u.email); }}>
-                            <div className="mini-avatar" style={{ background: taskAssignedTo === u.email ? 'var(--teams-primary)' : 'var(--teams-border-strong)', color: taskAssignedTo === u.email ? '#fff' : 'var(--teams-text-secondary)' }}>{getInitials(u.name)}</div>
-                            <span>{u.name}</span>
-                            {taskAssignedTo === u.email && <FaCheck size={10} className="status-option-check" />}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {canEdit && (
-                  <button className="actions-menu-item" onClick={(e) => { e.stopPropagation(); setShowEdit(true); setShowActionsMenu(false); }}>
-                    <FaEdit size={12} />
-                    <span>Edit</span>
-                  </button>
-                )}
-                {canDelete && (
-                  <button className="actions-menu-item actions-menu-delete" onClick={(e) => { e.stopPropagation(); deleteTask(); setShowActionsMenu(false); }}>
-                    <FaTrash size={12} />
-                    <span>Delete</span>
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="todo-card-actions">
+              <button
+                className="hamburger-btn"
+                ref={hamburgerRef}
+                onClick={toggleActionsMenu}
+                title="Actions"
+                aria-label="Task actions"
+                aria-expanded={showActionsMenu}
+              >
+                <FaEllipsisV size={12} />
+              </button>
             </div>
           </div>
         </div>
         {!collapsed && task.description && <p className="todo-description">{task.description}</p>}
         {!collapsed && (
           <div className="todo-meta">
-          <span className="status-pill" style={{ background: `${statusColor}18`, color: statusColor }}>
-            {DEFAULT_STATUS_ICONS[taskStatus] || <FaFlag size={10} />}
-            <span>{taskStatus || 'To Do'}</span>
-          </span>
+          {!board && (
+            <span className="status-pill" style={{ background: `${statusColor}18`, color: statusColor }}>
+              {DEFAULT_STATUS_ICONS[taskStatus] || <FaFlag size={10} />}
+              <span>{taskStatus || 'To Do'}</span>
+            </span>
+          )}
           <span className="priority-pill" style={{ color: priorityColor, background: `${priorityColor}14` }}>
-            <FaFlag size={10} /> {formatPriority(task.priority)}
+            <span className="priority-dot" style={{ background: priorityColor }} /> {formatPriority(task.priority)}
           </span>
           {dueLabel && (
             <span className={`due-date-chip ${dueLabel.className}`}>
@@ -323,13 +348,83 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
           {!isAdmin && creator && creator.email !== currentUser.email && (
             <span className="creator-tag">from {creator.name}</span>
           )}
+          {assignee && (
+            <span className="todo-avatar meta-avatar" style={{ background: statusColor }} title={`Assigned to ${assignee.name}`}>
+              {getInitials(assignee.name)}
+            </span>
+          )}
         </div>
         )}
       </div>
 
 
-      {showEdit && canEdit && (
-        <div className="modal-overlay" onClick={() => setShowEdit(false)}>
+      {showActionsMenu && menuPos && createPortal(
+        <div
+          className="actions-dropdown-menu actions-menu-portal"
+          ref={menuRef}
+          style={{ top: menuPos.top ?? 'auto', bottom: menuPos.bottom ?? 'auto', left: menuPos.left, width: menuPos.width }}
+          onClick={e => e.stopPropagation()}
+        >
+          {showStatusDropdown ? (
+            <>
+              <button className="actions-menu-back" onClick={() => setShowStatusDropdown(false)}>
+                <FaArrowLeft size={11} /> Back
+              </button>
+              <div className="dropdown-header">Move to</div>
+              {allStatuses.map(s => (
+                <button key={s.name} className={`actions-menu-item status-option ${taskStatus === s.name ? 'active' : ''}`} onClick={() => moveStatus(s.name)}>
+                  <span className="status-option-dot" style={{ background: s.color }} />
+                  <span>{s.name}</span>
+                  {taskStatus === s.name && <FaCheck size={10} className="status-option-check" />}
+                </button>
+              ))}
+            </>
+          ) : showAssignDropdown ? (
+            <>
+              <button className="actions-menu-back" onClick={() => setShowAssignDropdown(false)}>
+                <FaArrowLeft size={11} /> Back
+              </button>
+              <div className="dropdown-header">Assign to</div>
+              {users.map(u => (
+                <button key={u._id || u.id} className={`actions-menu-item assign-option ${taskAssignedTo === u.email ? 'active' : ''}`} onClick={() => reassignTask(u.email)}>
+                  <div className="mini-avatar" style={{ background: taskAssignedTo === u.email ? 'var(--teams-primary)' : 'var(--teams-border-strong)', color: taskAssignedTo === u.email ? '#fff' : 'var(--teams-text-secondary)' }}>{getInitials(u.name)}</div>
+                  <span>{u.name}</span>
+                  {taskAssignedTo === u.email && <FaCheck size={10} className="status-option-check" />}
+                </button>
+              ))}
+            </>
+          ) : (
+            <>
+              <button className="actions-menu-item" onClick={() => { setShowStatusDropdown(true); setShowAssignDropdown(false); }}>
+                <FaExchangeAlt size={12} />
+                <span>Change Status</span>
+              </button>
+              {isAdmin && (
+                <button className="actions-menu-item" onClick={() => { setShowAssignDropdown(true); setShowStatusDropdown(false); }}>
+                  <FaUser size={12} />
+                  <span>Reassign</span>
+                </button>
+              )}
+              {canEdit && (
+                <button className="actions-menu-item" onClick={() => { setShowEdit(true); closeActionsMenu(); }}>
+                  <FaEdit size={12} />
+                  <span>Edit</span>
+                </button>
+              )}
+              {canDelete && (
+                <button className="actions-menu-item actions-menu-delete" onClick={() => { deleteTask(); closeActionsMenu(); }}>
+                  <FaTrash size={12} />
+                  <span>Delete</span>
+                </button>
+              )}
+            </>
+          )}
+        </div>,
+        document.body
+      )}
+
+      {showEdit && canEdit && createPortal(
+        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setShowEdit(false); }}>
           <div className="modal-content edit-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h2 className="modal-title">Edit task</h2>
@@ -384,7 +479,8 @@ const TodoItem = ({ task, statuses, onStatusChange }) => {
               <button className="secondary-btn" onClick={() => setShowEdit(false)}>Cancel</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -351,9 +351,9 @@
 .todo-board-1 { grid-template-columns: 1fr; }
 .todo-board-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .todo-board-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.todo-board-4,
-.todo-board-5,
-.todo-board-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.todo-board-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.todo-board-5 { grid-template-columns: repeat(5, minmax(190px, 1fr)); }
+.todo-board-6 { grid-template-columns: repeat(6, minmax(180px, 1fr)); }
 .todo-board-7, .todo-board-8, .todo-board-9, .todo-board-10 {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
@@ -533,12 +533,73 @@
   }
 }
 
-/* Below this width three minimum-width columns no longer fit */
-@media (max-width: 900px) {
-  .todo-board-4, .todo-board-5, .todo-board-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Tablets / small laptops: give the board room and keep the toolbar on two tidy rows */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .todo-page {
+    padding: 22px 18px 30px;
+  }
+  .todo-board {
+    gap: 10px;
+    scroll-snap-type: x proximity;
+  }
+  .status-column {
+    scroll-snap-align: start;
+  }
+  .todo-board-5 { grid-template-columns: repeat(5, minmax(175px, 1fr)); }
+  .todo-board-6 { grid-template-columns: repeat(6, minmax(170px, 1fr)); }
+  .todo-search { flex: 1 1 100%; }
+  .todo-toolbar-right {
+    flex: 1 1 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .filter-chips {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-chip {
+    padding: 7px 9px;
+  }
+  .toolbar-select {
+    flex: 0 0 auto;
+    min-width: 92px;
+  }
 }
 
-@media (max-width: 768px) {
+/* Phones and small tablets: stack status columns vertically so cards are
+   full-width, readable and never clipped by a horizontal scroll row */
+@media (max-width: 900px) {
+  .todo-board-1, .todo-board-2, .todo-board-3,
+  .todo-board-4, .todo-board-5, .todo-board-6,
+  .todo-board-7, .todo-board-8, .todo-board-9, .todo-board-10 {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .status-column {
+    min-height: 120px;
+  }
+  .todo-board {
+    overflow-x: clip;
+  }
+  .board-view .todo-description {
+    -webkit-line-clamp: 2;
+  }
+  .status-column-empty {
+    padding: 16px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) {
   .todo-page {
     padding: 18px 14px 24px;
     width: 100%;
@@ -568,33 +629,42 @@
     flex: 1;
     justify-content: center;
   }
-  .todo-board-1, .todo-board-2, .todo-board-3,
-  .todo-board-4, .todo-board-5, .todo-board-6,
-  .todo-board-7, .todo-board-8, .todo-board-9, .todo-board-10 {
-    grid-template-columns: 1fr;
-  }
+  /* Compact swipeable stat chips so tasks appear higher up on mobile */
   .todo-stats-bar {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    width: 100%;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
   }
-  .stat-item:last-child {
-    grid-column: 1 / -1;
+  .todo-stats-bar::-webkit-scrollbar {
+    display: none;
   }
   .stat-item {
-    padding: 14px;
-    gap: 12px;
+    flex: 0 0 126px;
+    padding: 10px 12px;
+    gap: 9px;
     box-sizing: border-box;
     border-radius: 14px;
   }
+  .stat-item:hover {
+    transform: none;
+  }
+  .stat-item:last-child {
+    grid-column: auto;
+  }
   .stat-icon {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
   }
   .stat-number {
-    font-size: 24px;
+    font-size: 19px;
+  }
+  .stat-label {
+    font-size: 10px;
   }
   .todo-toolbar {
     flex-direction: column;
@@ -615,44 +685,46 @@
   }
   .todo-toolbar-right {
     width: 100%;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     gap: 8px;
     box-sizing: border-box;
   }
   .filter-chips {
+    grid-column: 1 / -1;
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
-    padding-bottom: 6px;
+    padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
   }
   .filter-chip {
     flex-shrink: 0;
     padding: 8px 14px;
+    min-height: 34px;
   }
   .toolbar-select {
     width: 100%;
     min-width: 0;
     flex: none;
     box-sizing: border-box;
+    padding: 8px 22px 8px 8px;
+    background-position: right 5px center;
+  }
+  .todo-toolbar-right > .toolbar-select:last-child {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 480px) {
-  .todo-stats-bar {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
   .stat-item {
-    padding: 10px 12px;
+    flex-basis: 116px;
+    padding: 9px 10px;
   }
   .stat-number {
-    font-size: 20px;
-  }
-  .stat-label {
-    font-size: 10px;
+    font-size: 18px;
   }
   .create-btn {
     width: 100%;

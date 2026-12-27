@@ -558,7 +558,7 @@
   .calendar-grid {
     padding: 4px;
     gap: 2px;
-    min-width: 320px;
+    min-width: 0;
   }
   
   .calendar-day {
@@ -599,5 +599,22 @@
   .more-tasks {
     font-size: 8px;
     padding: 1px 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-grid {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .calendar-day {
+    padding: 1px;
+    min-height: 48px;
+  }
+
+  .day-label {
+    font-size: 9px;
+    letter-spacing: 0;
   }
 }

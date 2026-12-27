@@ -40,15 +40,17 @@ const Navbar = ({ activeTab, setActiveTab }) => {
 
   return (
     <>
-      {/* Mobile hamburger menu */}
-      <button
-        className="mobile-menu-btn"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle navigation"
-        aria-expanded={sidebarOpen}
-      >
-        <FaBars size={20} />
-      </button>
+      {/* Mobile sticky top bar keeps the menu button off the board content */}
+      <div className="mobile-topbar">
+        <button
+          className="mobile-menu-btn"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          aria-label="Toggle navigation"
+          aria-expanded={sidebarOpen}
+        >
+          <FaBars size={20} />
+        </button>
+      </div>
 
       {/* Mobile overlay */}
       {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}

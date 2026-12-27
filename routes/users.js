@@ -1,7 +1,7 @@
 const express = require('express');
 const User = require('../models/User');
 const Task = require('../models/Task');
-const { authMiddleware, adminMiddleware ,previewModeMiddleware } = require('../middleware/auth');
+const { authMiddleware, adminMiddleware, previewModeMiddleware } = require('../middleware/auth');
 const router = express.Router();
 
 // Get all users
@@ -27,14 +27,25 @@ router.get('/me', authMiddleware, async (req, res) => {
   }
 });
 
-// Update user
-router.put('/:id', authMiddleware,previewModeMiddleware, async (req, res) => {
+// Update user (admin only)
+router.put('/:id', authMiddleware, adminMiddleware, previewModeMiddleware, async (req, res) => {
   try {
     const { name, role } = req.body;
+    if (role !== undefined && !['admin', 'user'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
     const user = await User.findById(req.params.id);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Prevent locking the workspace out of its last admin
+    if (user.role === 'admin' && role === 'user') {
+      const adminCount = await User.countDocuments({ role: 'admin' });
+      if (adminCount <= 1) {
+        return res.status(400).json({ message: 'At least one administrator is required' });
+      }
     }
 
     user.name = name || user.name;
@@ -61,11 +72,20 @@ router.delete('/:id', authMiddleware, adminMiddleware, previewModeMiddleware, as
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
+    if (user.role === 'admin' && (await User.countDocuments({ role: 'admin' })) <= 1) {
+      return res.status(400).json({ message: 'Cannot delete the last administrator' });
+    }
 
     // Reassign user's tasks to the admin performing the deletion
     await Task.updateMany(
       { assignedTo: user._id },
       { $set: { assignedTo: req.user.userId } }
+    );
+
+    // Also preserve tasks created by the deleted user
+    await Task.updateMany(
+      { createdBy: user._id },
+      { $set: { createdBy: req.user.userId } }
     );
 
     await User.findByIdAndDelete(req.params.id);

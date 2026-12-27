@@ -20,14 +20,14 @@ const UserManager = () => {
     setTimeout(() => setFeedback(null), 3000);
   };
 
-  const handleRoleChange = (userId, newRole) => {
-    const result = updateUserRole(userId, newRole);
+  const handleRoleChange = async (userId, newRole) => {
+    const result = await updateUserRole(userId, newRole);
     showFeedback(result.ok ? 'success' : 'error', result.ok ? 'User role updated.' : result.error);
   };
 
-  const handleDelete = (user) => {
+  const handleDelete = async (user) => {
     if (!window.confirm(`Delete ${user.name}? Their assigned tasks will be reassigned to you.`)) return;
-    const result = deleteUser(user.id);
+    const result = await deleteUser(user._id || user.id);
     showFeedback(result.ok ? 'success' : 'error', result.ok ? `${user.name} has been deleted.` : result.error);
   };
 
@@ -122,7 +122,7 @@ const UserManager = () => {
                 <select
                   className="um-role-select"
                   value={user.role}
-                  onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                  onChange={(e) => handleRoleChange(user._id || user.id, e.target.value)}
                   disabled={user.isSeed}
                   title={user.isSeed ? 'Primary admin role is locked' : 'Change role'}
                 >

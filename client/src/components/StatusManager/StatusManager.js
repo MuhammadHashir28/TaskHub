@@ -5,6 +5,7 @@ import {
   DEFAULT_STATUSES as BASE_STATUSES,
   PRESET_STATUS_COLORS,
 } from '../../constants/theme';
+import api from '../../services/api';
 import './StatusManager.css';
 
 const DEFAULT_STATUSES = BASE_STATUSES.map((status) => ({ ...status, isDefault: true }));
@@ -28,7 +29,10 @@ const StatusManager = ({ onClose }) => {
   };
 
   const getStatusTaskCount = (statusName) => {
-    return tasks.filter(t => t.status === statusName).length;
+    return tasks.filter(t => {
+      const name = typeof t.status === 'object' && t.status !== null ? t.status.name : t.status;
+      return name === statusName;
+    }).length;
   };
 
   const startEdit = (status) => {
@@ -43,22 +47,31 @@ const StatusManager = ({ onClose }) => {
     setEditColor('');
   };
 
-  const saveEdit = (originalId) => {
+  const saveEdit = async (originalId) => {
     if (!editName.trim()) return;
     if (currentStatuses.some(s => s.name === editName.trim() && (s.id || s.name) !== originalId)) {
       showFeedback('error', 'A status with this name already exists.');
       return;
     }
+    const previous = statuses;
     setStatuses(prev => prev.map(s => {
       const id = s.id || s.name;
       if (id === originalId) return { ...s, name: editName.trim(), color: editColor };
       return s;
     }));
     cancelEdit();
-    showFeedback('success', 'Status updated.');
+    try {
+      if (originalId && originalId.length === 24) {
+        await api.statuses.update(originalId, { name: editName.trim(), color: editColor });
+      }
+      showFeedback('success', 'Status updated.');
+    } catch (err) {
+      setStatuses(previous);
+      showFeedback('error', err.message || 'Failed to update status.');
+    }
   };
 
-  const deleteStatus = (status) => {
+  const deleteStatus = async (status) => {
     if (status.isDefault) {
       showFeedback('error', 'Default statuses cannot be deleted. You can rename them instead.');
       return;
@@ -68,16 +81,24 @@ const StatusManager = ({ onClose }) => {
       showFeedback('error', `Cannot delete "${status.name}" — ${taskCount} tasks use it. Move them first.`);
       return;
     }
+    const previous = statuses;
     setStatuses(prev => prev.filter(s => (s.id || s.name) !== (status.id || status.name)));
-    showFeedback('success', `"${status.name}" deleted.`);
+    try {
+      if (status._id) await api.statuses.delete(status._id);
+      showFeedback('success', `"${status.name}" deleted.`);
+    } catch (err) {
+      setStatuses(previous);
+      showFeedback('error', err.message || 'Failed to delete status.');
+    }
   };
 
-  const addStatus = () => {
+  const addStatus = async () => {
     if (!newStatusName.trim()) return;
     if (currentStatuses.some(s => s.name.toLowerCase() === newStatusName.trim().toLowerCase())) {
       showFeedback('error', 'A status with this name already exists.');
       return;
     }
+    const previous = statuses;
     const newStatus = {
       id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
       name: newStatusName.trim(),
@@ -88,7 +109,14 @@ const StatusManager = ({ onClose }) => {
     setNewStatusName('');
     setNewStatusColor('#2F6BFF');
     setShowAddForm(false);
-    showFeedback('success', `"${newStatus.name}" added.`);
+    try {
+      const saved = await api.statuses.create({ name: newStatus.name, color: newStatus.color });
+      setStatuses(prev => prev.map(s => s.id === newStatus.id ? saved : s));
+      showFeedback('success', `"${saved.name}" added.`);
+    } catch (err) {
+      setStatuses(previous);
+      showFeedback('error', err.message || 'Failed to add status.');
+    }
   };
 
   const moveStatus = (statusId, direction) => {

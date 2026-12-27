@@ -1,7 +1,10 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Notification = require('../models/Notification');
 const { authMiddleware } = require('../middleware/auth');
 const router = express.Router();
+
+const isObjectId = (id) => mongoose.Types.ObjectId.isValid(id) && String(new mongoose.Types.ObjectId(id)) === String(id);
 
 // Get all notifications for current user
 router.get('/', authMiddleware, async (req, res) => {
@@ -27,6 +30,7 @@ router.get('/', authMiddleware, async (req, res) => {
 // Mark notification as read
 router.put('/:id/read', authMiddleware, async (req, res) => {
   try {
+    if (!isObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid notification id' });
     const notification = await Notification.findById(req.params.id);
     
     if (!notification) {
@@ -60,9 +64,20 @@ router.put('/read-all', authMiddleware, async (req, res) => {
   }
 });
 
+// Delete all notifications for current user
+router.delete('/', authMiddleware, async (req, res) => {
+  try {
+    await Notification.deleteMany({ user: req.user.userId });
+    res.json({ message: 'All notifications cleared' });
+  } catch (error) {
+    res.status(500).json({ message: 'Error clearing notifications', error: error.message });
+  }
+});
+
 // Delete notification
 router.delete('/:id', authMiddleware, async (req, res) => {
   try {
+    if (!isObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid notification id' });
     const notification = await Notification.findById(req.params.id);
     
     if (!notification) {

@@ -63,7 +63,7 @@
 .loading-bar {
   height: 100%;
   width: 40%;
-  background: linear-gradient(90deg, #8B5CF6, #6C8CFF);
+  background: linear-gradient(90deg, #6C8CFF, #2F5BFF);
   border-radius: 2px;
   animation: loadingBar 1.5s ease-in-out infinite;
 }
@@ -89,7 +89,7 @@
   to { opacity: 1; }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .main-content {
     margin-left: 0;
     width: 100%;
@@ -97,7 +97,7 @@
   }
 
   .content-area {
-    padding: 64px 0 0;
+    padding: 58px 0 0;
     width: 100%;
     max-width: 100%;
     min-height: 100vh;
@@ -106,7 +106,7 @@
 
 @media (max-width: 480px) {
   .content-area {
-    padding-top: 60px;
+    padding-top: 54px;
   }
 }
 
@@ -124,7 +124,7 @@
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 1500;
+  z-index: 900;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -211,4 +211,11 @@
     bottom: 12px;
     width: auto;
   }
+
+  .toast {
+    padding: 10px 12px;
+  }
+
+  .toast-title { font-size: 12px; }
+  .toast-message { font-size: 11px; }
 }

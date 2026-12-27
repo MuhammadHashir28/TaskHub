@@ -25,7 +25,7 @@
   height: 720px;
   top: -320px;
   left: -220px;
-  background: radial-gradient(circle, rgba(88, 70, 255, 0.32), transparent 65%);
+  background: radial-gradient(circle, rgba(47, 91, 255, 0.32), transparent 65%);
 }
 
 .login-orb-2 {
@@ -41,7 +41,7 @@
   height: 700px;
   bottom: -380px;
   left: 30%;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.24), transparent 65%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.24), transparent 65%);
 }
 
 .login-page::before {
@@ -89,9 +89,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9B6BFF;
+  color: #6C8CFF;
   font-size: clamp(30px, 3vw, 36px);
-  filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.55));
+  filter: drop-shadow(0 0 18px rgba(47, 91, 255, 0.55));
 }
 
 .login-hero-name {
@@ -102,7 +102,7 @@
 }
 
 .login-hero-name b {
-  color: #A78BFA;
+  color: #8BABFF;
   font-weight: 800;
 }
 
@@ -117,8 +117,8 @@
 
 .login-hero-title em {
   font-style: normal;
-  color: #A855F7;
-  text-shadow: 0 0 28px rgba(168, 85, 247, 0.45);
+  color: #5C8CFF;
+  text-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
 }
 
 .login-hero-text {
@@ -200,7 +200,7 @@
   width: 17px;
   height: 17px;
   border-radius: 5px;
-  background: linear-gradient(135deg, #4F8BFF, #8B5CF6);
+  background: linear-gradient(135deg, #4F8BFF, #2F5BFF);
   color: #fff;
   font-size: 8px;
   display: flex;
@@ -256,7 +256,7 @@
 }
 
 .illus-cell.accent {
-  background: linear-gradient(135deg, #6C8CFF, #8B5CF6);
+  background: linear-gradient(135deg, #6C8CFF, #2F5BFF);
   box-shadow: 0 0 10px rgba(108, 140, 255, 0.55);
 }
 
@@ -267,7 +267,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8B5CF6, #4F7CFF);
+  background: linear-gradient(135deg, #3B82F6, #2F5BFF);
   color: #fff;
   display: flex;
   align-items: center;
@@ -301,7 +301,7 @@
   border: 1px solid transparent;
   background:
     linear-gradient(180deg, rgba(20, 24, 62, 0.82), rgba(10, 12, 38, 0.88)) padding-box,
-    linear-gradient(150deg, rgba(168, 85, 247, 0.5), rgba(59, 130, 246, 0.35), rgba(168, 85, 247, 0.12)) border-box;
+    linear-gradient(150deg, rgba(47, 91, 255, 0.5), rgba(59, 130, 246, 0.35), rgba(47, 91, 255, 0.12)) border-box;
   box-shadow: 0 40px 90px rgba(2, 4, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(18px);
   animation: loginCardIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -324,7 +324,7 @@
   width: 46px;
   height: 46px;
   border-radius: 13px;
-  background: linear-gradient(135deg, #8B5CF6, #4F7CFF);
+  background: linear-gradient(135deg, #3B82F6, #2F5BFF);
   color: #fff;
   display: flex;
   align-items: center;
@@ -391,7 +391,7 @@
 }
 
 .login-tab.active {
-  background: linear-gradient(90deg, #7C3AED, #2563EB);
+  background: linear-gradient(90deg, #3358F4, #2563EB);
   color: #fff;
   box-shadow: 0 8px 20px rgba(59, 130, 246, 0.32);
 }
@@ -451,7 +451,7 @@
 }
 
 .login-label svg {
-  color: #8B9CFF;
+  color: #8BAEFF;
   font-size: 11px;
 }
 
@@ -494,9 +494,9 @@
 
 .login-input:focus {
   outline: none;
-  border-color: rgba(124, 120, 255, 0.7);
+  border-color: rgba(47, 91, 255, 0.7);
   background: rgba(8, 10, 34, 0.8);
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+  box-shadow: 0 0 0 4px rgba(47, 91, 255, 0.16);
 }
 
 .login-input-password {
@@ -533,7 +533,7 @@
   padding: 11px;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(90deg, #7C3AED, #2563EB);
+  background: linear-gradient(90deg, #3358F4, #2563EB);
   color: #fff;
   font-size: 13.5px;
   font-weight: 700;
@@ -610,7 +610,7 @@
 
 .login-demo-btn:hover {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(124, 120, 255, 0.5);
+  border-color: rgba(47, 91, 255, 0.5);
 }
 
 .login-demo-btn:active {
@@ -618,7 +618,7 @@
 }
 
 .login-demo-btn svg {
-  color: #8B9CFF;
+  color: #8BAEFF;
 }
 
 .login-demo-chips {
@@ -644,7 +644,7 @@
 
 .login-demo-chips svg {
   font-size: 9px;
-  color: #8B9CFF;
+  color: #8BAEFF;
 }
 
 /* ===== HCI: visible keyboard focus ===== */
@@ -652,7 +652,7 @@
 .login-demo-btn:focus-visible,
 .login-submit-btn:focus-visible,
 .login-password-toggle:focus-visible {
-  outline: 2px solid #9B8CFF;
+  outline: 2px solid #6C8CFF;
   outline-offset: 2px;
 }
 

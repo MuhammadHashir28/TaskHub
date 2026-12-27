@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import api from '../services/api';
+import { makeLocalNotification } from '../utils/notifications';
 
 const AuthContext = createContext(null);
 
@@ -12,6 +13,21 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const fetchData = async () => {
+    const results = await Promise.allSettled([
+      fetchUsers(),
+      fetchTasks(),
+      fetchStatuses(),
+      fetchNotifications()
+    ]);
+    if (results.some(r => r.status === 'rejected')) {
+      const msg = 'Some data could not be loaded. Please refresh the page.';
+      setError(msg);
+      setNotifications(prev => [makeLocalNotification('Load Warning', msg, 'warning'), ...prev]);
+      throw new Error(msg);
+    }
+  };
+
   // Initialize: check for existing session and load data
   useEffect(() => {
     const initAuth = async () => {
@@ -19,22 +35,22 @@ export const AuthProvider = ({ children }) => {
       if (token) {
         try {
           await fetchCurrentUser();
-          await Promise.all([
-            fetchUsers(),
-            fetchTasks(),
-            fetchStatuses(),
-            fetchNotifications()
-          ]);
+          // Load everything in parallel so tasks appear as fast as possible
+          await fetchData();
         } catch (err) {
           console.error('Failed to initialize auth:', err);
-          localStorage.removeItem('token');
+          // Only clear the token when the session itself is invalid, not on a transient network error
+          if (/token|authorization/i.test(err.message || '')) {
+            localStorage.removeItem('token');
+            setCurrentUser(null);
+          }
         }
       }
       setLoading(false);
     };
 
     initAuth();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch current user
   const fetchCurrentUser = async () => {
@@ -96,13 +112,7 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(response.user);
       
       // Fetch all data after login
-      await Promise.all([
-        fetchUsers(),
-        fetchTasks(),
-        fetchStatuses(),
-        fetchNotifications()
-      ]);
-      
+      await fetchData();
       return { ok: true };
     } catch (err) {
       setError(err.message);
@@ -200,29 +210,32 @@ export const AuthProvider = ({ children }) => {
   // Update task
   const updateTask = async (taskId, taskData) => {
     try {
+      setError(null);
       const updatedTask = await api.tasks.update(taskId, taskData);
       setTasks(prev => prev.map(t => (t._id || t.id) === taskId ? updatedTask : t));
       return { ok: true, task: updatedTask };
     } catch (err) {
       setError(err.message);
-      return { ok: false, error: err.message };
+      throw err;
     }
   };
 
   // Delete task
   const deleteTask = async (taskId) => {
     try {
+      setError(null);
       await api.tasks.delete(taskId);
       setTasks(prev => prev.filter(t => (t._id || t.id) !== taskId));
       return { ok: true };
     } catch (err) {
       setError(err.message);
-      return { ok: false, error: err.message };
+      throw err;
     }
   };
 
   // ===== Notifications (persisted to DB) =====
   // Mark a single notification as read
+  // eslint-disable-next-line no-unused-vars
   const markNotificationAsRead = async (notifId) => {
     // Optimistic local update (works for both _id and id)
     setNotifications(prev => prev.map(n =>
@@ -236,6 +249,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Mark all notifications as read
+  // eslint-disable-next-line no-unused-vars
   const markAllNotificationsAsRead = async () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
     try {
@@ -246,6 +260,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Delete a single notification
+  // eslint-disable-next-line no-unused-vars
   const deleteNotification = async (notifId) => {
     setNotifications(prev => prev.filter(n => (n._id || n.id) !== notifId));
     try {

@@ -225,6 +225,14 @@ const api = {
       return handleResponse(response);
     },
 
+    clearAll: async () => {
+      const response = await request(`${API_BASE_URL}/notifications`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return handleResponse(response);
+    },
+
     delete: async (id) => {
       const response = await request(`${API_BASE_URL}/notifications/${id}`, {
         method: 'DELETE',

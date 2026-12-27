@@ -5,6 +5,7 @@ import AddTodoModal from './AddTodoModal';
 import StatusManager from '../StatusManager/StatusManager';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_STATUSES } from '../../constants/theme';
+import { makeLocalNotification } from '../../utils/notifications';
 import './TodoList.css';
 
 const priorities = ['All', 'High', 'Medium', 'Low'];
@@ -29,14 +30,13 @@ const TodoList = () => {
   const [viewMode, setViewMode] = useState('board');
   const [filterAssignee, setFilterAssignee] = useState('all');
   const [dragOverColumn, setDragOverColumn] = useState(null);
+  const [isTouch] = useState(() => typeof window !== 'undefined' &&
+    window.matchMedia?.('(hover: none) and (pointer: coarse)').matches);
 
   const activeStatuses = statuses && statuses.length > 0 ? statuses : DEFAULT_STATUSES;
 
   const addNotification = useCallback((title, message, type = 'info') => {
-    setNotifications(prev => [{
-      id: Date.now().toString(), title, message, type, read: false,
-      createdAt: new Date().toISOString()
-    }, ...prev]);
+    setNotifications(prev => [makeLocalNotification(title, message, type), ...prev]);
   }, [setNotifications]);
 
   // Normalize task data from MongoDB (_id -> id)
@@ -143,20 +143,22 @@ const TodoList = () => {
     if (currentStatusName === newStatus) return;
 
     const mongoId = task._id || task.id;
-    // Find the status object that matches the new status name
     const statusObj = statuses.find(s => s.name === newStatus) || activeStatuses.find(s => s.name === newStatus);
     const statusValue = statusObj?._id || statusObj?.name || newStatus;
+    const previousTasks = tasks;
 
     // Optimistic local update
     setTasks(prev => prev.map(t =>
-      (t._id === mongoId || t.id === mongoId) ? { ...t, status: statusValue, updatedAt: new Date().toISOString() } : t
+      (t._id === mongoId || t.id === mongoId) ? { ...t, status: statusObj || statusValue, updatedAt: new Date().toISOString() } : t
     ));
     addNotification('Status Updated', `"${task.title}" moved to ${newStatus}`, newStatus === 'Completed' ? 'success' : 'info');
 
-    // Persist to API (fire-and-forget, don't block UI)
+    // Persist to API, rolling back on failure
     if (mongoId && mongoId.toString().length === 24) {
       updateTask(mongoId, { status: statusValue }).catch(err => {
         console.error('Failed to persist status change:', err);
+        setTasks(previousTasks);
+        addNotification('Error', `Failed to update status: ${err.message || 'Unknown error'}`, 'error');
       });
     }
   }, [tasks, setTasks, addNotification, statuses, activeStatuses, updateTask]);
@@ -241,12 +243,12 @@ const TodoList = () => {
           </div>
           {isAdmin && (
             <select className="toolbar-select" value={filterAssignee} onChange={(e) => setFilterAssignee(e.target.value)}>
-              <option value="all">All assignees</option>
+              <option value="all">Assignees</option>
               {users.map(u => (<option key={u._id || u.id} value={u.email}>{u.name}</option>))}
             </select>
           )}
           <select className="toolbar-select" value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)}>
-            {priorities.map(p => (<option key={p} value={p}>{p === 'All' ? 'All Priorities' : p}</option>))}
+            {priorities.map(p => (<option key={p} value={p}>{p === 'All' ? 'Priority' : p}</option>))}
           </select>
           <select className="toolbar-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             <option value="dueDate">Sort: Due Date</option>
@@ -294,9 +296,11 @@ const TodoList = () => {
                   </div>
                   <div className="status-column-tasks">
                     {colTasks.map(task => (
-                      <TodoItem key={task.id || task._id} task={task} statuses={activeStatuses} />
+                      <TodoItem key={task.id || task._id} task={task} statuses={activeStatuses} board />
                     ))}
-                    {colTasks.length === 0 && <div className="status-column-empty">Drop tasks here</div>}
+                    {colTasks.length === 0 && (
+                      <div className="status-column-empty">{isTouch ? 'No tasks' : 'Drop tasks here'}</div>
+                    )}
                   </div>
                 </div>
               );

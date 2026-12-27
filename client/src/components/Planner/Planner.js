@@ -3,7 +3,15 @@ import { FaChevronLeft, FaChevronRight, FaCalendarDay, FaCalendarWeek, FaFlag, F
 import AddTodoModal from '../TodoList/AddTodoModal';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_TASK_COLOR } from '../../constants/theme';
+import { makeLocalNotification } from '../../utils/notifications';
 import './Planner.css';
+
+// Local-date key (YYYY-MM-DD) for calendar cells, and UTC key for stored date-only dueDates
+const localDateKey = (date) => {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const dueDateKey = (value) => new Date(value).toISOString().split('T')[0];
 
 const Planner = () => {
   const { tasks, setNotifications, currentUser, isAdmin, statuses } = useAuth();
@@ -13,15 +21,11 @@ const Planner = () => {
   const [preselectedDate, setPreselectedDate] = useState('');
 
   const addNotification = (title, message, type = 'info') => {
-    setNotifications(prev => [{
-      id: Date.now().toString(), title, message, type, read: false,
-      createdAt: new Date().toISOString()
-    }, ...prev]);
+    setNotifications(prev => [makeLocalNotification(title, message, type), ...prev]);
   };
 
   const handleDayClick = (date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    setPreselectedDate(dateStr);
+    setPreselectedDate(localDateKey(date));
     setShowAddModal(true);
   };
 
@@ -60,12 +64,8 @@ const Planner = () => {
   }, [normalizedTasks, isAdmin, currentUser]);
 
   const getTasksForDate = useCallback((date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return scopedTasks.filter(t => {
-      if (!t.dueDate) return false;
-      const taskDate = new Date(t.dueDate).toISOString().split('T')[0];
-      return taskDate === dateStr;
-    });
+    const dateStr = localDateKey(date);
+    return scopedTasks.filter(t => t.dueDate && dueDateKey(t.dueDate) === dateStr);
   }, [scopedTasks]);
 
   const navigate = (direction) => {
@@ -107,7 +107,7 @@ const Planner = () => {
     const tasksByDate = {};
     scopedTasks.forEach(t => {
       if (t.dueDate) {
-        const dateKey = new Date(t.dueDate).toISOString().split('T')[0];
+        const dateKey = dueDateKey(t.dueDate);
         if (!tasksByDate[dateKey]) tasksByDate[dateKey] = [];
         tasksByDate[dateKey].push(t);
       }

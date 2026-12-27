@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { TASK_COLORS, DEFAULT_TASK_COLOR } from '../../constants/theme';
-import api from '../../services/api';
 import './AddTodoModal.css';
 
 const AddTodoModal = ({ onClose, addNotification, preselectedDate, statuses }) => {

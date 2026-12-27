@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { FaBell, FaCheckCircle, FaExclamationTriangle, FaInfoCircle, FaTrash, FaCheckDouble, FaFilter, FaEnvelope, FaEnvelopeOpen } from 'react-icons/fa';
 import { useAuth } from '../../context/AuthContext';
 import { NOTIFICATION_TYPE_COLORS } from '../../constants/theme';
@@ -70,12 +70,26 @@ const Notifications = () => {
     }
   };
 
-  const deleteNotification = (id) => {
+  const deleteNotification = async (id) => {
+    const previous = notifications;
     setNotifications(prev => prev.filter(n => n._id !== id && n.id !== id));
+    try {
+      await api.notifications.delete(id);
+    } catch (err) {
+      console.error('Failed to delete notification:', err);
+      setNotifications(previous);
+    }
   };
 
-  const clearAll = () => {
+  const clearAll = async () => {
+    const previous = notifications;
     setNotifications([]);
+    try {
+      await api.notifications.clearAll();
+    } catch (err) {
+      console.error('Failed to clear notifications:', err);
+      setNotifications(previous);
+    }
   };
 
   // Auto-mark on visit removed.

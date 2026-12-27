@@ -1,5 +1,13 @@
 const jwt = require('jsonwebtoken');
 
+const getJwtSecret = () => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 16) {
+    throw new Error('JWT_SECRET is not configured (minimum 16 characters)');
+  }
+  return secret;
+};
+
 // Middleware to verify JWT token
 const authMiddleware = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
@@ -9,10 +17,13 @@ const authMiddleware = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
-    req.user = decoded;
+    req.user = jwt.verify(token, getJwtSecret());
     next();
   } catch (error) {
+    if (error.message.startsWith('JWT_SECRET')) {
+      console.error('Auth configuration error:', error.message);
+      return res.status(500).json({ message: 'Server authentication is not configured' });
+    }
     res.status(401).json({ message: 'Token is not valid' });
   }
 };
@@ -25,23 +36,15 @@ const adminMiddleware = (req, res, next) => {
   next();
 };
 
-
 // Middleware to verify previewMode role
 const previewModeMiddleware = (req, res, next) => {
-    console.log(`[previewModeMiddleware] isPreviewMode=${process.env.isPreviewMode} method=${req.method} path=${req.path}`);
-    if (process.env.isPreviewMode === 'true') {
-      console.log(`[previewModeMiddleware] BLOCKED: ${req.method} ${req.path}`);
-      return res.status(403).json({
-        success: false,
-        message: 'Api blocked in test mode.'
-      });
-    }
-    console.log(`[previewModeMiddleware] ALLOWED: ${req.method} ${req.path}`);
+  if (process.env.isPreviewMode === 'true') {
+    return res.status(403).json({
+      success: false,
+      message: 'Api blocked in test mode.'
+    });
+  }
   next();
 };
 
-
-
- 
-
-module.exports = { previewModeMiddleware,authMiddleware, adminMiddleware };
+module.exports = { previewModeMiddleware, authMiddleware, adminMiddleware, getJwtSecret };

@@ -125,7 +125,15 @@ const clientIndexPath = path.join(clientBuildPath, 'index.html');
 const hasClientBuild = fs.existsSync(clientIndexPath);
 
 if (hasClientBuild) {
-  app.use(express.static(clientBuildPath));
+  app.use(express.static(clientBuildPath, {
+    setHeaders: (res, filePath) => {
+      // Never let browsers cache the SPA shell - it points at hashed bundles,
+      // so a stale index.html keeps showing an outdated UI after a rebuild.
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-store, must-revalidate');
+      }
+    }
+  }));
   // SPA fallback - any non-API GET returns the React index.html
   app.get('*', (req, res, next) => {
     if (path.extname(req.path)) return next();

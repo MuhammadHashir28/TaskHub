@@ -2,13 +2,13 @@
 
 A complete task-management app with a React frontend and an Express/MongoDB backend. TaskHub combines a Kanban board, calendar planner, notifications and role-based user management in a dark navy workspace UI.
 
-![TaskHub dashboard](./docs/screenshots/dashboard.png)
+![TaskHub dashboard](./docs/screenshots/dashboard.png?raw=true)
 
 ## 🖼️ Screens
 
-| Login | After login |
-| --- | --- |
-| ![TaskHub login screen](./docs/screenshots/login.png) | ![TaskHub dashboard](./docs/screenshots/dashboard.png) |
+| Login | After login | Mobile |
+| --- | --- | --- |
+| ![TaskHub login screen](./docs/screenshots/login.png?raw=true) | ![TaskHub dashboard](./docs/screenshots/dashboard.png?raw=true) | ![TaskHub mobile board](./docs/screenshots/mobile.png?raw=true) |
 
 ## ✨ Features
 

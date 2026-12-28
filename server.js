@@ -11,6 +11,7 @@ const userRoutes = require('./routes/users');
 const taskRoutes = require('./routes/tasks');
 const statusRoutes = require('./routes/statuses');
 const notificationRoutes = require('./routes/notifications');
+const lockRoutes = require('./routes/lock');
 const { authMiddleware, adminMiddleware } = require('./middleware/auth');
 const { verifyCaptcha } = require('./middleware/captcha');
 const { apiLock } = require('./middleware/apiLock');
@@ -99,6 +100,9 @@ const writeLimiter = rateLimit({
   legacyHeaders: false,
   handler: rateLimitHandler
 });
+
+// Lock control route (requires X-API-Lock-Key) stays reachable while locked
+app.use('/api/lock', lockRoutes);
 
 app.use('/api', apiLock);
 app.use('/api', apiLimiter);

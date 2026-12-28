@@ -1,36 +1,78 @@
+const crypto = require('crypto');
 const AppSetting = require('../models/AppSetting');
 
-// Short-lived cache so unlocking via CLI takes effect within a few seconds
+// Short-lived cache so changes via CLI or /api/lock take effect within seconds
 const CACHE_MS = 3000;
-let cache = { enabled: null, message: null, checkedAt: 0 };
+let cache = { enabled: null, checkedAt: 0 };
 
-// Database-backed lockdown: when enabled in the `appsettings` collection,
-// every /api endpoint except /api/auth/login is blocked with 423 Locked.
+const isValidLockKey = (req) => {
+  const expected = process.env.API_LOCK_KEY;
+  const provided = req.header('X-API-Lock-Key');
+  if (!expected || !provided) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(provided);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+
+const isEnvLockEnabled = () => process.env.API_LOCK_ENABLED === 'true';
+
+// Database + environment backed lockdown: when enabled, every /api endpoint
+// except /api/auth/login returns 423 Locked. Requests carrying the valid
+// X-API-Lock-Key header bypass the lock (master key for test mode).
 const apiLock = async (req, res, next) => {
   if (req.path === '/auth/login') return next();
+  if (isValidLockKey(req)) return next();
 
   try {
     const now = Date.now();
     if (cache.enabled === null || now - cache.checkedAt > CACHE_MS) {
       const doc = await AppSetting.findOne({ key: 'apiLock' }).lean();
-      cache = {
-        enabled: !!(doc && doc.value && doc.value.enabled),
-        message: (doc && doc.value && doc.value.message) || 'API is locked. Only login is available.',
-        checkedAt: now
-      };
+      cache = { enabled: !!(doc && doc.value && doc.value.enabled), checkedAt: now };
     }
 
-    if (cache.enabled) {
-      return res.status(423).json({ message: cache.message });
+    if (cache.enabled || isEnvLockEnabled()) {
+      return res.status(423).json({ message: 'API is locked. Only login is available.' });
     }
     return next();
   } catch (err) {
     console.error('API lock check failed:', err.message);
-    // Fail closed if the settings store cannot be reached
     return res.status(503).json({ message: 'Service temporarily unavailable' });
   }
 };
 
-const clearApiLockCache = () => { cache = { enabled: null, message: null, checkedAt: 0 }; };
+const getLockState = async () => {
+  const doc = await AppSetting.findOne({ key: 'apiLock' }).lean();
+  return {
+    dbEnabled: !!(doc && doc.value && doc.value.enabled),
+    envEnabled: isEnvLockEnabled(),
+    enabled: !!(doc && doc.value && doc.value.enabled) || isEnvLockEnabled()
+  };
+};
 
-module.exports = { apiLock, clearApiLockCache };
+const setDbLockState = async (enabled) => {
+  await AppSetting.findOneAndUpdate(
+    { key: 'apiLock' },
+    {
+      $set: {
+        key: 'apiLock',
+        value: {
+          enabled: !!enabled,
+          message: enabled ? 'API is locked. Only login is available.' : 'API is unlocked.',
+          updatedAt: new Date().toISOString()
+        }
+      }
+    },
+    { upsert: true, returnDocument: 'after' }
+  );
+  cache.enabled = null;
+};
+
+const clearApiLockCache = () => { cache.enabled = null; };
+
+module.exports = {
+  apiLock,
+  isValidLockKey,
+  getLockState,
+  setDbLockState,
+  clearApiLockCache
+};

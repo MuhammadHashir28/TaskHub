@@ -141,6 +141,10 @@ npm run api:unlock      # restore full API access
 npm run api:lock:status # check current state
 ```
 
+- **Vercel / test-mode env lock** — set `API_LOCK_ENABLED=true` and a strong `API_LOCK_KEY` in your Vercel environment variables. This locks all API routes except login without touching MongoDB. The key works two ways:
+  - Send header `X-API-Lock-Key: <your-key>` on any request to bypass the lock for that request.
+  - Call `GET /api/lock` to inspect state or `POST /api/lock` with `{"enabled": false}` (plus the header) to enable/disable the DB lock remotely. Without a valid key, `/api/lock` returns `403`.
+
 ### Production deployment notes
 
 - Set `NODE_ENV=production`, a unique strong `JWT_SECRET` (quote it if it contains `#`), and `CORS_ORIGIN` to your app origin.

@@ -31,7 +31,12 @@ const action = (process.argv[2] || 'status').toLowerCase();
       console.log(`✅ API lock ${enabled ? 'ENABLED' : 'DISABLED'} in MongoDB (only /api/auth/login allowed${enabled ? '' : '; full API restored'})`);
     } else if (action === 'status') {
       const doc = await AppSetting.findOne({ key: 'apiLock' }).lean();
-      console.log('API lock:', doc?.value?.enabled ? 'ENABLED (only login allowed)' : 'DISABLED (normal API access)');
+      const db = !!(doc && doc.value && doc.value.enabled);
+      const env = process.env.API_LOCK_ENABLED === 'true';
+      console.log('DB API lock:', db ? 'ENABLED' : 'DISABLED');
+      console.log('Env API lock (API_LOCK_ENABLED):', env ? 'ENABLED' : 'DISABLED');
+      console.log('Effective:', (db || env) ? 'LOCKED (only login allowed)' : 'UNLOCKED (full API access)');
+      console.log('API_LOCK_KEY:', process.env.API_LOCK_KEY ? 'configured' : 'not set');
     } else {
       console.error('Usage: node scripts/api-lock.js [lock|unlock|status]');
       process.exitCode = 1;

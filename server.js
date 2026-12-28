@@ -13,6 +13,7 @@ const statusRoutes = require('./routes/statuses');
 const notificationRoutes = require('./routes/notifications');
 const { authMiddleware, adminMiddleware } = require('./middleware/auth');
 const { verifyCaptcha } = require('./middleware/captcha');
+const { apiLock } = require('./middleware/apiLock');
 
 const app = express();
 
@@ -99,6 +100,7 @@ const writeLimiter = rateLimit({
   handler: rateLimitHandler
 });
 
+app.use('/api', apiLock);
 app.use('/api', apiLimiter);
 app.use('/api/auth/login', authLimiter, verifyCaptcha);
 app.use('/api/auth/register', authLimiter, verifyCaptcha);

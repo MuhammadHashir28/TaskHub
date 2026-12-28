@@ -133,6 +133,13 @@ User:  john@example.com / john123
 - **Security headers** — `helmet` sets CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, and `Permissions-Policy`.
 - **Bot protection** — rate limiting plus `robots.txt` disallowing `/api/` and `X-Robots-Tag: noindex` on API responses; obvious vulnerability-scanner user agents are rejected with `403`. Optional **Google reCAPTCHA v2** ("I'm not a robot" tick) on login and registration is enabled by setting `RECAPTCHA_SECRET_KEY` (server) and `REACT_APP_RECAPTCHA_SITE_KEY` (client, then rebuild the client).
 - **Diagnostics** — `/api/diagnostic` is admin-only and disabled when `NODE_ENV=production`.
+- **Database-backed API lockdown** — the `appsettings` collection can lock the entire API except `/api/auth/login` (returns `423 Locked` on all other endpoints). Managed directly in MongoDB via CLI, so it works even while locked:
+
+```bash
+npm run api:lock        # enable: only /api/auth/login allowed
+npm run api:unlock      # restore full API access
+npm run api:lock:status # check current state
+```
 
 ### Production deployment notes
 

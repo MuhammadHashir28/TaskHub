@@ -122,3 +122,19 @@ User:  john@example.com / john123
 |-------|--------------------|----------|
 | Admin | admin@taskhub.com  | admin123 |
 | User  | john@example.com   | john123  |
+
+> Change or remove the demo accounts before exposing the app publicly.
+
+## 🔒 Security
+
+- **Authentication & authorization** — bcrypt password hashing, strong `JWT_SECRET` (no weak fallback, ≥16 chars required), role checks on admin routes, and per-task ownership checks. Public registration always creates regular members; only an admin can promote roles.
+- **Input validation** — strict ObjectId/enum/type checks on all API inputs, escaped search regex, and a 100KB JSON body limit (oversized requests return `413`).
+- **Rate limiting / flood protection** — `express-rate-limit` enforces 400 API requests / 15 min per IP, 15 auth attempts / 15 min (brute-force and registration-flood protection), and 120 writes / 15 min. Exceeding a limit returns `429`.
+- **Security headers** — `helmet` sets CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, and `Permissions-Policy`.
+- **Diagnostics** — `/api/diagnostic` is admin-only and disabled when `NODE_ENV=production`.
+
+### Production deployment notes
+
+- Set `NODE_ENV=production`, a unique strong `JWT_SECRET` (quote it if it contains `#`), and `CORS_ORIGIN` to your app origin.
+- Put the app behind a reverse proxy / CDN such as Cloudflare or nginx for **volumetric DDoS protection** — application-level rate limiting cannot absorb network-layer floods. When behind a trusted proxy, set `TRUST_PROXY=true` so rate limits use the real client IP.
+- Replace demo credentials and rotate the JWT secret if a token is compromised.

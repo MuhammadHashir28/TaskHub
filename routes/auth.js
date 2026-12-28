@@ -28,7 +28,10 @@ router.post('/register', async (req, res) => {
     }
 
     const { name, email, password } = req.body;
-    if (!name || !email || !password) {
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Name, email and password must be text' });
+    }
+    if (!name.trim() || !email.trim() || !password) {
       return res.status(400).json({ message: 'Name, email and password are required' });
     }
     if (password.length < 6) {
@@ -48,10 +51,17 @@ router.post('/register', async (req, res) => {
       user: publicUser(user)
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'User already exists' });
+    }
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: error.message });
     }
-    res.status(500).json({ message: 'Error registering user', error: error.message });
+    if (error.message.startsWith('JWT_SECRET')) {
+      return res.status(500).json({ message: 'Server authentication is not configured' });
+    }
+    console.error('Registration error:', error.message);
+    res.status(500).json({ message: 'Error registering user' });
   }
 });
 
@@ -59,6 +69,9 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Invalid credentials' });
+    }
 
     const user = await User.findOne({ email });
     if (!user) {
@@ -76,7 +89,10 @@ router.post('/login', async (req, res) => {
       user: publicUser(user)
     });
   } catch (error) {
-    res.status(500).json({ message: 'Error logging in', error: error.message });
+    if (error.message.startsWith('JWT_SECRET')) {
+      return res.status(500).json({ message: 'Server authentication is not configured' });
+    }
+    res.status(500).json({ message: 'Error logging in' });
   }
 });
 

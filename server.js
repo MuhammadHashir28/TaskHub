@@ -12,6 +12,7 @@ const taskRoutes = require('./routes/tasks');
 const statusRoutes = require('./routes/statuses');
 const notificationRoutes = require('./routes/notifications');
 const { authMiddleware, adminMiddleware } = require('./middleware/auth');
+const { verifyCaptcha } = require('./middleware/captcha');
 
 const app = express();
 
@@ -35,10 +36,12 @@ app.use(helmet({
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
       imgSrc: ["'self'", 'data:', 'https:'],
       objectSrc: ["'none'"],
-      scriptSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'],
       scriptSrcAttr: ["'none'"],
-      styleSrc: ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
-      connectSrc: ["'self'", ...allowedOrigins],
+      frameSrc: ['https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/'],
+      styleSrc: ["'self'", 'https://fonts.googleapis.com', 'https://www.gstatic.com/recaptcha/', "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'https:', 'https://www.google.com/recaptcha/'],
+      connectSrc: ["'self'", 'https://www.google.com/recaptcha/', ...allowedOrigins],
       frameAncestors: ["'none'"],
       upgradeInsecureRequests: []
     }
@@ -49,6 +52,16 @@ app.use(cors({
   origin: allowedOrigins,
   credentials: true
 }));
+
+// Discourage indexing of API responses and block obvious vulnerability scanners
+app.use('/api', (req, res, next) => {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const ua = req.headers['user-agent'] || '';
+  if (!ua || /sqlmap|nikto|acunetix|nessus|nmap|masscan|zgrab|gobuster|dirsearch|wpscan/i.test(ua)) {
+    return res.status(403).json({ message: 'Blocked' });
+  }
+  next();
+});
 
 // Fixed JSON body limit prevents memory-exhaustion via huge payloads
 app.use(express.json({ limit: '100kb' }));
@@ -87,8 +100,8 @@ const writeLimiter = rateLimit({
 });
 
 app.use('/api', apiLimiter);
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
+app.use('/api/auth/login', authLimiter, verifyCaptcha);
+app.use('/api/auth/register', authLimiter, verifyCaptcha);
 app.use('/api/tasks', writeLimiter);
 app.use('/api/statuses', writeLimiter);
 app.use('/api/users', writeLimiter);

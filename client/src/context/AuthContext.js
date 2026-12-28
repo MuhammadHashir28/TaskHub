@@ -103,10 +103,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Login
-  const login = async (email, password) => {
+  const login = async (email, password, captchaToken) => {
     try {
       setError(null);
-      const response = await api.auth.login(email, password);
+      const response = await api.auth.login(email, password, captchaToken);
       
       localStorage.setItem('token', response.token);
       setCurrentUser(response.user);
@@ -121,10 +121,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Register
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, captchaToken) => {
     try {
       setError(null);
-      const response = await api.auth.register(name, email, password, 'user');
+      const response = await api.auth.register(name, email, password, 'user', captchaToken);
       
       localStorage.setItem('token', response.token);
       setCurrentUser(response.user);

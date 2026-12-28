@@ -1,3 +1,5 @@
-# https://www.robotstxt.org/robotstxt.html
+# Allow normal visitors; keep automated crawlers away from API and auth endpoints
 User-agent: *
-Disallow:
+Disallow: /api/
+Disallow: /auth
+Disallow: /diagnostic

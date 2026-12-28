@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   FaInfinity, FaSignInAlt, FaUserPlus, FaExclamationCircle, FaSpinner,
   FaEye, FaEyeSlash, FaShieldAlt, FaEnvelope, FaLock, FaUser, FaCheck, FaFolderOpen, FaClock
@@ -6,8 +6,12 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import './Login.css';
 
+const RECAPTCHA_SITE_KEY = process.env.REACT_APP_RECAPTCHA_SITE_KEY || '';
+
 const Login = () => {
   const { login, register } = useAuth();
+  const captchaContainer = useRef(null);
+  const captchaWidgetId = useRef(null);
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -16,6 +20,40 @@ const Login = () => {
   const [capsLock, setCapsLock] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!RECAPTCHA_SITE_KEY) return;
+    const renderWidget = () => {
+      if (captchaContainer.current && window.grecaptcha && captchaWidgetId.current === null) {
+        captchaWidgetId.current = window.grecaptcha.render(captchaContainer.current, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          theme: 'dark'
+        });
+      }
+    };
+    if (window.grecaptcha) {
+      renderWidget();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+  }, []);
+
+  const getCaptchaToken = () => (
+    RECAPTCHA_SITE_KEY && window.grecaptcha && captchaWidgetId.current !== null
+      ? window.grecaptcha.getResponse(captchaWidgetId.current)
+      : undefined
+  );
+
+  const resetCaptcha = () => {
+    if (RECAPTCHA_SITE_KEY && window.grecaptcha && captchaWidgetId.current !== null) {
+      window.grecaptcha.reset(captchaWidgetId.current);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -36,11 +74,20 @@ const Login = () => {
         return;
       }
 
-      const result = mode === 'signin'
-        ? await login(email, password)
-        : await register(name, email, password);
+      const captchaToken = getCaptchaToken();
+      if (RECAPTCHA_SITE_KEY && !captchaToken) {
+        setError('Please complete the "I am not a robot" check.');
+        return;
+      }
 
-      if (!result.ok) setError(result.error);
+      const result = mode === 'signin'
+        ? await login(email, password, captchaToken)
+        : await register(name, email, password, captchaToken);
+
+      if (!result.ok) {
+        setError(result.error);
+        resetCaptcha();
+      }
     } finally {
       setLoading(false);
     }
@@ -249,6 +296,12 @@ const Login = () => {
                 </span>
               )}
             </div>
+
+            {RECAPTCHA_SITE_KEY && (
+              <div className="login-captcha">
+                <div ref={captchaContainer} />
+              </div>
+            )}
 
             <button type="submit" className="login-submit-btn" disabled={loading} aria-busy={loading}>
               {loading ? (

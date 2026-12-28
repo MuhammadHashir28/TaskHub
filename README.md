@@ -131,6 +131,7 @@ User:  john@example.com / john123
 - **Input validation** — strict ObjectId/enum/type checks on all API inputs, escaped search regex, and a 100KB JSON body limit (oversized requests return `413`).
 - **Rate limiting / flood protection** — `express-rate-limit` enforces 400 API requests / 15 min per IP, 15 auth attempts / 15 min (brute-force and registration-flood protection), and 120 writes / 15 min. Exceeding a limit returns `429`.
 - **Security headers** — `helmet` sets CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, HSTS, and `Permissions-Policy`.
+- **Bot protection** — rate limiting plus `robots.txt` disallowing `/api/` and `X-Robots-Tag: noindex` on API responses; obvious vulnerability-scanner user agents are rejected with `403`. Optional **Google reCAPTCHA v2** ("I'm not a robot" tick) on login and registration is enabled by setting `RECAPTCHA_SECRET_KEY` (server) and `REACT_APP_RECAPTCHA_SITE_KEY` (client, then rebuild the client).
 - **Diagnostics** — `/api/diagnostic` is admin-only and disabled when `NODE_ENV=production`.
 
 ### Production deployment notes

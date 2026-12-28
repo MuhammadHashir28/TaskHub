@@ -427,6 +427,14 @@
   color: #FBBF24;
 }
 
+/* ===== CAPTCHA ===== */
+.login-captcha {
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 4px;
+  min-height: 78px;
+}
+
 /* ===== FIELDS ===== */
 .login-form {
   display: flex;

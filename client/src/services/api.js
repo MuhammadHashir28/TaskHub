@@ -62,20 +62,20 @@ const handleResponse = async (response) => {
 const api = {
   // Auth endpoints
   auth: {
-    login: async (email, password) => {
+    login: async (email, password, captchaToken) => {
       const response = await request(`${API_BASE_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, ...(captchaToken && { captchaToken }) })
       });
       return handleResponse(response);
     },
 
-    register: async (name, email, password, role = 'user') => {
+    register: async (name, email, password, role = 'user', captchaToken) => {
       const response = await request(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, role })
+        body: JSON.stringify({ name, email, password, role, ...(captchaToken && { captchaToken }) })
       });
       return handleResponse(response);
     }
